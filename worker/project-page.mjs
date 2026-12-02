@@ -152,12 +152,15 @@ export function renderProductPage(model, locale = 'zh-CN') {
     projectItem: { sourceId: item.sourceId || '', externalId: item.externalId || product.id },
     catalogVersion: model.catalogVersion };
   const commentTerm = repo ? `project:${repo}` : `product:${product.id}`;
-  const categoryId = D.itemCategory(item);
+  const categoryId = item.primaryCategory || item.primary_category || item.category;
   const category = categoryId !== 'other' && D.categories.find(value => value.id === categoryId);
-  const categoryLabel = category && (en ? category.labelEn : category.labelZh);
-  const discovery = category ? `<nav class="detail-discovery panel" data-detail-discovery hidden aria-label="${en ? 'Keep exploring' : '继续发现'}">
-    <a href="${localPath('/', locale)}?category=${category.id}"><span>${en ? 'Browse ' : '浏览'}${escapeHtml(categoryLabel)}</span><span aria-hidden="true">→</span></a>
-  </nav>` : '';
+  const discoveryHref = category ? `${localPath('/', locale)}?category=${category.id}` : localPath('/reports/', locale);
+  const discoveryLabel = category
+    ? (en ? `Browse ${category.labelEn}` : `浏览${category.labelZh}`)
+    : (en ? 'Explore past reports' : '浏览历史日报');
+  const discovery = `<nav class="detail-discovery panel" data-detail-discovery hidden aria-label="${en ? 'Keep exploring' : '继续发现'}">
+    <a href="${discoveryHref}"><span>${escapeHtml(discoveryLabel)}</span><span aria-hidden="true">→</span></a>
+  </nav>`;
 
   return `<!doctype html><html lang="${locale}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="color-scheme" content="light dark"/><meta name="theme-color" content="#f6f6f3"/><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"/><meta name="robots" content="${indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow'}"/><link rel="canonical" href="${escapeHtml(canonical)}"/><link rel="alternate" hreflang="zh-CN" href="${escapeHtml(zhUrl)}"/><link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}"/><link rel="alternate" hreflang="x-default" href="${escapeHtml(zhUrl)}"/><link rel="alternate" type="application/rss+xml" href="${ORIGIN}${localPath('/feed.xml', locale)}"/><link rel="icon" href="/logo.svg?v=${ASSET_VERSION}" type="image/svg+xml"/><link rel="apple-touch-icon" href="/logo-512.png"/>${preconnect}<meta property="og:type" content="website"/><meta property="og:site_name" content="DevTrends"/><meta property="og:title" content="${escapeHtml(title)}"/><meta property="og:description" content="${escapeHtml(description)}"/><meta property="og:url" content="${escapeHtml(canonical)}"/><meta property="og:image" content="${ORIGIN}/og-image.png"/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHtml(title)}"/><meta name="twitter:description" content="${escapeHtml(description)}"/><meta name="twitter:image" content="${ORIGIN}/og-image.png"/><script src="/theme.js?v=${ASSET_VERSION}"></script><link rel="stylesheet" href="/token.css?v=${ASSET_VERSION}"/><link rel="stylesheet" href="/styles.css?v=${ASSET_VERSION}"/>${ANALYTICS}<script type="application/ld+json">${json(structured)}</script></head><body data-view="project"><a class="skip-link" href="#main">${en ? 'Skip to content' : '跳到正文'}</a>${D.topbarHtml({ locale, active: 'project', homePath: localPath('/', locale) })}<main id="main" class="workspace product-detail">
   <nav class="breadcrumb" aria-label="${en ? 'Breadcrumb' : '面包屑导航'}"><a href="${localPath('/', locale)}">${en ? 'Discover' : '今日发现'}</a><span>/</span><span>${en ? 'Product details' : '产品详情'}</span></nav>

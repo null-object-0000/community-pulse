@@ -81,6 +81,8 @@ test('desktop discovery starts hidden and links to the localized product categor
     const module = html.match(/<nav class="detail-discovery panel" data-detail-discovery hidden[\s\S]*?<\/nav>/)?.[0];
     assert.ok(module);
     assert.ok(module.includes(`href="${home}?category=business-growth"`));
+    const uncategorized = renderProductPage(model, locale);
+    assert.ok(uncategorized.includes(`href="${home}reports/"><span>${locale === 'en' ? 'Explore past reports' : '浏览历史日报'}`));
   }
 });
 
