@@ -671,6 +671,31 @@
     });
     paintTrendPeriod(Boolean(params.has('period')));
   }
+  // Only the category link is randomized. Both groups receive the same desktop layout.
+  const discovery = document.querySelector('[data-detail-discovery]');
+  const desktopDetail = discovery && matchMedia('(min-width: 901px)');
+  if (desktopDetail?.matches) {
+    const key = 'devtrends-detail-discovery-v1';
+    let variant = Math.random() < 0.5 ? 'control' : 'category';
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved === 'control' || saved === 'category') variant = saved;
+      else localStorage.setItem(key, variant);
+    } catch {}
+    discovery.hidden = variant !== 'category';
+    const experimentEvent = action => window.gtag?.('event', `detail_${variant}_${action}`);
+    experimentEvent('view');
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href]');
+      if (!desktopDetail.matches || !link || link.hasAttribute('download')) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin === location.origin && (url.pathname !== location.pathname || url.search !== location.search)) {
+        experimentEvent('next');
+      } else if (url.origin !== location.origin && link.closest('.project-links') && ['http:', 'https:'].includes(url.protocol)) {
+        experimentEvent('outbound');
+      }
+    });
+  }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (link && typeof window.gtag === 'function') {

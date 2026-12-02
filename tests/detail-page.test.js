@@ -72,6 +72,18 @@ test('product detail tag row drops collection scaffolding and keeps real topics'
   }
 });
 
+test('desktop discovery starts hidden and links to the localized product category', async () => {
+  const { renderProductPage } = await import('../worker/project-page.mjs');
+  const categorized = { ...model, product: { ...product, item: { ...TITAN, primaryCategory: 'business-growth' } } };
+  for (const [locale, home] of [['zh-CN', '/'], ['en', '/en/']]) {
+    const html = renderProductPage(categorized, locale);
+    assert.match(html, /class="workspace product-detail"/);
+    const module = html.match(/<nav class="detail-discovery panel" data-detail-discovery hidden[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(module);
+    assert.ok(module.includes(`href="${home}?category=business-growth"`));
+  }
+});
+
 test('visibleTagEntries keeps the list contract at limit 3 while a detail limit exposes more facets', () => {
   assert.equal(D.visibleTagEntries(TITAN, 'en', 3).length, 3);
   const detail = D.visibleTagEntries(TITAN, 'en', 12).map(entry => entry.label);
