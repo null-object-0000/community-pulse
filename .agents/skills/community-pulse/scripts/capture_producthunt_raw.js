@@ -36,10 +36,10 @@ const DEFAULT_START = '2026-01-01';
 // value is requested. Keep the request and cursor semantics aligned with that
 // observed server-side limit.
 const DEFAULT_PAGE_SIZE = 20;
-const MAX_PAGES_PER_DAY = 100;
-// Four complete sweeps stay below the combined capacity of five configured
-// applications. A day that still cannot converge must fail for review instead
-// of silently hammering every 15-minute quota window.
+// At 20 posts per page, the old 100-page cap restarted a sweep before
+// reaching the tail of days with more than 2,000 posts.
+const MAX_PAGES_PER_SWEEP = 200;
+// Bound repeated sweeps when overlapping pages prevent complete coverage.
 const MAX_PASSES_PER_DAY = 4;
 const VAULT = path.resolve(__dirname, '..', '..', '..', '..');
 const DEFAULT_OUT_ROOT = path.join(VAULT, '知识', '大家都在做什么', 'source-raw', SOURCE_ID);
@@ -533,7 +533,7 @@ function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
   for (let pass = 1; pass <= MAX_PASSES_PER_DAY; pass += 1) {
     let after = null;
     const cursors = new Set();
-    for (let pageInPass = 1; pageInPass <= MAX_PAGES_PER_DAY; pageInPass += 1) {
+    for (let pageInPass = 1; pageInPass <= MAX_PAGES_PER_SWEEP; pageInPass += 1) {
       let data;
       let response;
       while (!data) {
