@@ -4,7 +4,7 @@
  *
  * This is the source/bronze layer. It deliberately does not normalize, enrich,
  * deduplicate, truncate, or render products. Each record under `records` is the
- * object returned by https://vibecafe.ai/api/products.
+ * object returned by https://vibefriends.com/api/products.
  *
  * Usage:
  *   node scripts/capture_vibecafe_raw.js
@@ -21,8 +21,8 @@ const { execFileSync } = require('child_process');
 
 const SOURCE_ID = 'vibecafe';
 const SOURCE_NAME = 'VibeCafé 作品';
-const ENDPOINT = 'https://vibecafe.ai/api/products';
-const PRODUCT_URL = 'https://vibecafe.ai/products';
+const ENDPOINT = 'https://vibefriends.com/api/products';
+const PRODUCT_URL = 'https://vibefriends.com/products';
 const TIMEZONE = 'Asia/Shanghai';
 const DEFAULT_START = '2026-06-02';
 const VAULT = path.resolve(__dirname, '..', '..', '..', '..');
