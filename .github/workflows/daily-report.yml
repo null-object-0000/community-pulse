@@ -206,7 +206,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          IMAGE_BASE: ${{ vars.IMAGE_BASE || 'https://img.devtrends.site' }}
+          # 按 R2 源站判断对象是否上传，公开图片域名是由 ECS 异步同步的副本。
+          IMAGE_BASE: ${{ vars.R2_IMAGE_BASE || 'https://r2-img.devtrends.site' }}
           R2_BUCKET: ${{ vars.R2_BUCKET || 'community-pulse-images' }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then

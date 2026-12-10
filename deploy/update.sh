@@ -25,6 +25,14 @@ export PATH
 
 cd "$REPO_DIR"
 
+# R2 可能在站点读到新清单之后才收到图片。即使没有新提交，也重试缺失的文件。
+sync_images() {
+  if [ -x deploy/sync-images.sh ]; then
+    timeout 900 deploy/sync-images.sh >>"$LOG" 2>&1 \
+      || echo "$(date '+%F %T') 图片同步未正常结束" >>"$LOG"
+  fi
+}
+
 # 取远端：直连 GitHub 会间歇性 `GnuTLS recv error (-110)`（实测有一轮就撞上、被优雅跳过），
 # 所以备几个国内可达的镜像。只用来取公开代码，不涉及任何凭据；第一个成功的就用它 reset。
 # 直连成功时不写日志（否则每 30 分钟一行噪音），只有走镜像或失败才留痕。
@@ -46,13 +54,17 @@ else
   done
   if [ "$fetched" != 1 ]; then
     echo "$(date '+%F %T') 所有通道都取不到代码，本轮跳过（30 分钟后再试）" >>"$LOG"
+    sync_images
     exit 0
   fi
 fi
 
 LOCAL=$(git rev-parse HEAD)
 REMOTE=$(git rev-parse FETCH_HEAD)
-[ "$LOCAL" = "$REMOTE" ] && exit 0
+if [ "$LOCAL" = "$REMOTE" ]; then
+  sync_images
+  exit 0
+fi
 
 echo "$(date '+%F %T') 发现新提交 $REMOTE（本地 $LOCAL），开始更新" >>"$LOG"
 # 用 `reset --hard` 而不是 `pull` / `merge --ff-only`：这是浅克隆（服务器上没必要拉全量历史），
@@ -93,13 +105,7 @@ if [ "$(disk_used)" -ge 70 ]; then
   echo "$(date '+%F %T') 清理后磁盘 $(disk_used)%" >>"$LOG"
 fi
 
-# 镜像文件（/images/*）由这台机器直接提供：重建前先同步一次，新日报里新增的图片才会就位。
-# 首次全量要几十分钟；之后每次只拉新增的几张。带锁（脚本内 flock）+ 超时 + 失败不阻塞 ——
-# 图片没同步到不该让整站更新停下来（顶多某张图裂，站点其它部分照常）。
-if [ -x "$(dirname "$0")/sync-images.sh" ]; then
-  timeout 900 "$(dirname "$0")/sync-images.sh" >>"$LOG" 2>&1 \
-    || echo "$(date '+%F %T') 图片同步未正常结束（不影响本次站点更新）" >>"$LOG"
-fi
+sync_images
 
 if docker compose -f deploy/compose.yaml up -d --build >>"$LOG" 2>&1; then
   if selfcheck; then

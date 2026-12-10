@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE_BASE: ${{ vars.IMAGE_BASE || 'https://img.devtrends.site' }}
+  IMAGE_BASE: ${{ vars.R2_IMAGE_BASE || 'https://r2-img.devtrends.site' }}
   R2_BUCKET: ${{ vars.R2_BUCKET || 'community-pulse-images' }}
 
 jobs:
