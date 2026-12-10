@@ -89,8 +89,8 @@ jobs:
           node scripts/capture_github_trending_raw.js --date "$OBSERVED"
           node scripts/validate_github_trending_raw.js --date "$OBSERVED"
           # Product Hunt GraphQL 按应用每 15 分钟限制 complexity；多应用逐页轮询。
-          # 历史缺口由 capture_producthunt_raw.js --resume --wait-on-rate-limit 专门回填。
-          node scripts/capture_producthunt_raw.js --date "$TARGET"
+          # 配额耗尽后等窗口重置，保留本轮已抓页并重试当前游标。
+          node scripts/capture_producthunt_raw.js --date "$TARGET" --wait-on-rate-limit
           node scripts/validate_producthunt_raw.js --start "$TARGET" --end "$TARGET"
           # Show HN 是英文世界最大的「我做了个东西」渠道，Algolia 可按北京日回溯：
           # 当天用观察快照，历史缺口用 --start/--end 重建（模式写进 capture.mode）。
