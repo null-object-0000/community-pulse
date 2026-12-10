@@ -40,7 +40,7 @@ const DEFAULT_PAGE_SIZE = 20;
 // reaching the tail of days with more than 2,000 posts.
 const MAX_PAGES_PER_SWEEP = 200;
 // Bound repeated sweeps when overlapping pages prevent complete coverage.
-const MAX_PASSES_PER_DAY = 4;
+const SWEEP_ORDERS = ['NEWEST', 'VOTES', 'RANKING', 'FEATURED_AT'];
 const VAULT = path.resolve(__dirname, '..', '..', '..', '..');
 const DEFAULT_OUT_ROOT = path.join(VAULT, '知识', '大家都在做什么', 'source-raw', SOURCE_ID);
 const PROXY = process.env.COMMUNITY_PULSE_PROXY === undefined
@@ -491,18 +491,16 @@ async function attachEnhancements(document, records, options, newDocument = fals
   if (options.capturePages && (newDocument || options.refreshPages)) attachProductPages(document, records);
 }
 
-function queryForWindow({ start, end }, after, pageSize, featuredOnly) {
+function queryForDay(targetDate, after, pageSize, featuredOnly, order) {
+  const dayStart = new Date(`${targetDate}T00:00:00+08:00`);
+  const nextDayStart = new Date(dayStart.getTime() + 86400000);
   // Ask one millisecond beyond the lower boundary and through the next day's
   // midnight, then assign locally. This avoids depending on whether the API's
   // postedAfter/postedBefore comparisons are inclusive.
-  const postedAfter = new Date(start - 1).toISOString();
-  const postedBefore = new Date(end).toISOString();
+  const postedAfter = new Date(dayStart.getTime() - 1).toISOString();
+  const postedBefore = nextDayStart.toISOString();
   const afterArgument = after ? `, after: ${escapeGraphQLString(after)}` : '';
   const featuredArgument = featuredOnly ? ', featured: true' : '';
-  // Ranking changes while votes arrive, which makes offset cursors overlap
-  // heavily during a long sweep. Historical NEWEST has tied timestamps, but in
-  // practice its source ordering is substantially more stable than RANKING.
-  const order = 'NEWEST';
   return `{
     posts(
       order: ${order},
@@ -520,12 +518,6 @@ function queryForWindow({ start, end }, after, pageSize, featuredOnly) {
 }
 
 function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
-  const start = Date.parse(`${targetDate}T00:00:00+08:00`);
-  const end = start + 86400000;
-  return fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, { start, end }, !featuredOnly);
-}
-
-function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window, allowSplit = false) {
   const records = [];
   const ids = new Set();
   const seenReturnedIds = new Set();
@@ -534,7 +526,9 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
   let duplicateEdgeCount = 0;
   let reportedTotalCount = null;
 
-  for (let pass = 1; pass <= MAX_PASSES_PER_DAY; pass += 1) {
+  const orders = featuredOnly ? SWEEP_ORDERS.map(() => 'NEWEST') : SWEEP_ORDERS;
+  for (const [index, order] of orders.entries()) {
+    const pass = index + 1;
     let after = null;
     const cursors = new Set();
     for (let pageInPass = 1; pageInPass <= MAX_PAGES_PER_SWEEP; pageInPass += 1) {
@@ -542,7 +536,7 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
       let response;
       while (!data) {
         try {
-          response = requestGraphQL(queryForWindow(window, after, pageSize, featuredOnly));
+          response = requestGraphQL(queryForDay(targetDate, after, pageSize, featuredOnly, order));
           data = response.data;
         } catch (error) {
           if (waitOnRateLimit && error.code === 'PH_API_RATE_LIMITED') {
@@ -561,13 +555,8 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
       if (!Number.isInteger(connection.totalCount) || connection.totalCount < 0) {
         throw new Error(`${targetDate} pass ${pass} page ${pageInPass}: invalid posts.totalCount`);
       }
-      if (reportedTotalCount === null) {
-        reportedTotalCount = connection.totalCount;
-        // Deep offset pagination repeats posts on large days, even across sweeps.
-        if (allowSplit && reportedTotalCount > 2000) {
-          return fetchSplitDay(targetDate, pageSize, waitOnRateLimit, window, reportedTotalCount);
-        }
-      } else if (reportedTotalCount !== connection.totalCount) {
+      if (reportedTotalCount === null) reportedTotalCount = connection.totalCount;
+      else if (reportedTotalCount !== connection.totalCount) {
         throw new Error(`${targetDate}: totalCount changed during pagination`);
       }
       const pageInfo = connection.pageInfo;
@@ -594,7 +583,7 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
         newUniqueReturnedCount += 1;
         const createdAt = new Date(record.createdAt);
         if (Number.isNaN(createdAt.getTime())) throw new Error(`${targetDate} post ${record.id}: invalid createdAt`);
-        if (createdAt.getTime() < window.start || createdAt.getTime() >= window.end) {
+        if (beijingDateStr(createdAt) !== targetDate) {
           excludedAdjacentIds.add(id);
           continue;
         }
@@ -606,6 +595,7 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
       pages.push({
         number: pages.length + 1,
         pass,
+        order,
         pageInPass,
         returnedEdgeCount: connection.edges.length,
         newUniqueReturnedCount,
@@ -618,7 +608,7 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
       const kind = featuredOnly ? 'featured' : 'all';
       const rate = response.rateLimit;
       console.error(
-        `[producthunt] ${targetDate} ${kind} pass ${pass} page ${pageInPass}: `
+        `[producthunt] ${targetDate} ${kind} pass ${pass} (${order}) page ${pageInPass}: `
         + `${seenReturnedIds.size}/${reportedTotalCount} unique; credential ${rate.credentialIndex}; `
         + `remaining ${rate.remaining ?? '?'}/${rate.limit ?? '?'}, reset ${rate.resetSeconds ?? '?'}s`,
       );
@@ -634,11 +624,10 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
             duplicateEdgeCount,
             passCount: pass,
             featuredOnly,
-            returnedIds: seenReturnedIds,
           };
         }
-        // Offset cursors can overlap when equal-ranked rows drift. Start a
-        // fresh sweep and union by ID until the API-reported total is covered.
+        // Ties can cause the same rows to repeat across offset pages. Try a
+        // different ordering and union by ID to cover the API-reported total.
         break;
       }
       if (!pageInfo.endCursor) throw new Error(`${targetDate} pass ${pass} page ${pageInPass}: hasNextPage without endCursor`);
@@ -648,41 +637,7 @@ function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window
       after = pageInfo.endCursor;
     }
   }
-  throw new Error(`${targetDate}: only found ${seenReturnedIds.size}/${reportedTotalCount} unique posts after ${MAX_PASSES_PER_DAY} passes`);
-}
-
-function fetchSplitDay(targetDate, pageSize, waitOnRateLimit, day, reportedTotalCount) {
-  const records = [];
-  const pages = [];
-  const returnedIds = new Set();
-  const windows = [];
-  const duration = (day.end - day.start) / 4;
-  for (let end = day.end; end > day.start; end -= duration) {
-    const start = end - duration;
-    const capture = fetchWindow(targetDate, pageSize, waitOnRateLimit, false, { start, end });
-    windows.push({
-      start: new Date(start).toISOString(),
-      end: new Date(end).toISOString(),
-      reportedTotalCount: capture.reportedTotalCount,
-      pageCount: capture.pages.length,
-    });
-    for (const id of capture.returnedIds) returnedIds.add(id);
-    records.push(...capture.records);
-    for (const page of capture.pages) pages.push({ ...page, number: pages.length + 1, window: windows.length });
-  }
-  if (returnedIds.size !== reportedTotalCount) {
-    throw new Error(`${targetDate}: window captures covered ${returnedIds.size}/${reportedTotalCount} unique posts for the day`);
-  }
-  return {
-    records,
-    pages,
-    windows,
-    reportedTotalCount,
-    uniqueReturnedCount: returnedIds.size,
-    excludedAdjacentDayCount: returnedIds.size - records.length,
-    duplicateEdgeCount: pages.reduce((sum, page) => sum + page.returnedEdgeCount, 0) - returnedIds.size,
-    passCount: Math.max(...pages.map((page) => page.pass)),
-  };
+  throw new Error(`${targetDate}: only found ${seenReturnedIds.size}/${reportedTotalCount} unique posts after ${orders.length} passes`);
 }
 
 function buildFeaturedSection(options, targetDate, capture) {
@@ -764,7 +719,6 @@ async function writeDay(options, targetDate, capture, featuredCapture) {
       passCount: capture.passCount,
       excludedAdjacentDayCount: capture.excludedAdjacentDayCount,
       stoppedBecause: 'hasNextPage=false',
-      ...(capture.windows && { windows: capture.windows }),
       pages: capture.pages,
     },
     officialFeatured: buildFeaturedSection(options, targetDate, featuredCapture),
