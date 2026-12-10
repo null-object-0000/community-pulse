@@ -491,14 +491,12 @@ async function attachEnhancements(document, records, options, newDocument = fals
   if (options.capturePages && (newDocument || options.refreshPages)) attachProductPages(document, records);
 }
 
-function queryForDay(targetDate, after, pageSize, featuredOnly = false) {
-  const dayStart = new Date(`${targetDate}T00:00:00+08:00`);
-  const nextDayStart = new Date(dayStart.getTime() + 86400000);
+function queryForWindow({ start, end }, after, pageSize, featuredOnly) {
   // Ask one millisecond beyond the lower boundary and through the next day's
   // midnight, then assign locally. This avoids depending on whether the API's
   // postedAfter/postedBefore comparisons are inclusive.
-  const postedAfter = new Date(dayStart.getTime() - 1).toISOString();
-  const postedBefore = nextDayStart.toISOString();
+  const postedAfter = new Date(start - 1).toISOString();
+  const postedBefore = new Date(end).toISOString();
   const afterArgument = after ? `, after: ${escapeGraphQLString(after)}` : '';
   const featuredArgument = featuredOnly ? ', featured: true' : '';
   // Ranking changes while votes arrive, which makes offset cursors overlap
@@ -522,6 +520,12 @@ function queryForDay(targetDate, after, pageSize, featuredOnly = false) {
 }
 
 function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
+  const start = Date.parse(`${targetDate}T00:00:00+08:00`);
+  const end = start + 86400000;
+  return fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, { start, end }, !featuredOnly);
+}
+
+function fetchWindow(targetDate, pageSize, waitOnRateLimit, featuredOnly, window, allowSplit = false) {
   const records = [];
   const ids = new Set();
   const seenReturnedIds = new Set();
@@ -538,7 +542,7 @@ function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
       let response;
       while (!data) {
         try {
-          response = requestGraphQL(queryForDay(targetDate, after, pageSize, featuredOnly));
+          response = requestGraphQL(queryForWindow(window, after, pageSize, featuredOnly));
           data = response.data;
         } catch (error) {
           if (waitOnRateLimit && error.code === 'PH_API_RATE_LIMITED') {
@@ -557,8 +561,13 @@ function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
       if (!Number.isInteger(connection.totalCount) || connection.totalCount < 0) {
         throw new Error(`${targetDate} pass ${pass} page ${pageInPass}: invalid posts.totalCount`);
       }
-      if (reportedTotalCount === null) reportedTotalCount = connection.totalCount;
-      else if (reportedTotalCount !== connection.totalCount) {
+      if (reportedTotalCount === null) {
+        reportedTotalCount = connection.totalCount;
+        // Deep offset pagination repeats posts on large days, even across sweeps.
+        if (allowSplit && reportedTotalCount > 2000) {
+          return fetchSplitDay(targetDate, pageSize, waitOnRateLimit, window, reportedTotalCount);
+        }
+      } else if (reportedTotalCount !== connection.totalCount) {
         throw new Error(`${targetDate}: totalCount changed during pagination`);
       }
       const pageInfo = connection.pageInfo;
@@ -585,7 +594,7 @@ function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
         newUniqueReturnedCount += 1;
         const createdAt = new Date(record.createdAt);
         if (Number.isNaN(createdAt.getTime())) throw new Error(`${targetDate} post ${record.id}: invalid createdAt`);
-        if (beijingDateStr(createdAt) !== targetDate) {
+        if (createdAt.getTime() < window.start || createdAt.getTime() >= window.end) {
           excludedAdjacentIds.add(id);
           continue;
         }
@@ -625,6 +634,7 @@ function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
             duplicateEdgeCount,
             passCount: pass,
             featuredOnly,
+            returnedIds: seenReturnedIds,
           };
         }
         // Offset cursors can overlap when equal-ranked rows drift. Start a
@@ -639,6 +649,40 @@ function fetchDay(targetDate, pageSize, waitOnRateLimit, featuredOnly = false) {
     }
   }
   throw new Error(`${targetDate}: only found ${seenReturnedIds.size}/${reportedTotalCount} unique posts after ${MAX_PASSES_PER_DAY} passes`);
+}
+
+function fetchSplitDay(targetDate, pageSize, waitOnRateLimit, day, reportedTotalCount) {
+  const records = [];
+  const pages = [];
+  const returnedIds = new Set();
+  const windows = [];
+  const duration = (day.end - day.start) / 4;
+  for (let end = day.end; end > day.start; end -= duration) {
+    const start = end - duration;
+    const capture = fetchWindow(targetDate, pageSize, waitOnRateLimit, false, { start, end });
+    windows.push({
+      start: new Date(start).toISOString(),
+      end: new Date(end).toISOString(),
+      reportedTotalCount: capture.reportedTotalCount,
+      pageCount: capture.pages.length,
+    });
+    for (const id of capture.returnedIds) returnedIds.add(id);
+    records.push(...capture.records);
+    for (const page of capture.pages) pages.push({ ...page, number: pages.length + 1, window: windows.length });
+  }
+  if (returnedIds.size !== reportedTotalCount) {
+    throw new Error(`${targetDate}: window captures covered ${returnedIds.size}/${reportedTotalCount} unique posts for the day`);
+  }
+  return {
+    records,
+    pages,
+    windows,
+    reportedTotalCount,
+    uniqueReturnedCount: returnedIds.size,
+    excludedAdjacentDayCount: returnedIds.size - records.length,
+    duplicateEdgeCount: pages.reduce((sum, page) => sum + page.returnedEdgeCount, 0) - returnedIds.size,
+    passCount: Math.max(...pages.map((page) => page.pass)),
+  };
 }
 
 function buildFeaturedSection(options, targetDate, capture) {
@@ -720,6 +764,7 @@ async function writeDay(options, targetDate, capture, featuredCapture) {
       passCount: capture.passCount,
       excludedAdjacentDayCount: capture.excludedAdjacentDayCount,
       stoppedBecause: 'hasNextPage=false',
+      ...(capture.windows && { windows: capture.windows }),
       pages: capture.pages,
     },
     officialFeatured: buildFeaturedSection(options, targetDate, featuredCapture),
