@@ -119,8 +119,11 @@ export function renderProductPage(model, locale = 'zh-CN') {
     const first = dateLabel(source.firstSeenDate, locale);
     const last = dateLabel(source.lastSeenDate, locale);
     const range = first === last ? first : `${first} – ${last}`;
-    const count = en ? `${source.observationCount} observations` : `${source.observationCount} 次收录`;
-    return `<li><b>${escapeHtml(source.sourceName || source.sourceId)}</b><p class="source-history-meta">${escapeHtml(range)} · ${escapeHtml(count)}</p></li>`;
+    const count = en
+      ? `${source.observationCount} ${source.observationCount === 1 ? 'observation' : 'observations'}`
+      : `${source.observationCount} 次收录`;
+    const label = en ? D.sourceName(source, locale) : source.sourceName || source.sourceId;
+    return `<li><b>${escapeHtml(label)}</b><p class="source-history-meta">${escapeHtml(range)} · ${escapeHtml(count)}</p></li>`;
   }).join('');
   // 详情页展示的标签必须和列表层同源：来源脚手架标签（producthunt / new …）与状态标签在详情页
   // 同样是噪音，主语言单独成一枚 chip（列表层也这样渲染），其余交给 visibleTagEntries。详情页要
@@ -131,6 +134,17 @@ export function renderProductPage(model, locale = 'zh-CN') {
     ...D.visibleTagEntries(item, locale, 12),
   ];
   const repo = product.githubRepo || '';
+  const stars = repo ? D.metric(item, ['stars', 'stargazers_count', 'totalStars']) : null;
+  const license = repo ? (item.github?.license?.spdx_id ?? item.github?.license) : null;
+  const snapshotDate = repo && item.github?.snapshotDate;
+  const repositoryFacts = [
+    ['stars', stars !== null && Number.isFinite(Number(stars)) ? new Intl.NumberFormat(locale).format(stars) : null],
+    ['license', typeof license === 'string' && license !== 'NOASSERTION' ? license : null],
+  ].filter(([, value]) => value).map(([key, value]) =>
+    `<div><dt>${D.t(locale, key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
+  const snapshot = snapshotDate
+    ? `<p class="caption">${escapeHtml(D.t(locale, 'snapshot', { date: dateLabel(snapshotDate, locale) }))}</p>`
+    : '';
   const owner = repo.includes('/') ? repo.split('/')[0] : '';
   const name = repo.includes('/') ? repo.split('/').slice(1).join('/') : product.title;
   const kind = repo ? 'SoftwareSourceCode' : 'SoftwareApplication';
@@ -169,6 +183,6 @@ export function renderProductPage(model, locale = 'zh-CN') {
     ${tagEntries.length ? `<div class="project-tags">${tagEntries.map((tag) => D.tagHtml(tag, locale)).join('')}</div>` : ''}
     <div class="project-links">${links.map(([label, url], index) => `<a class="button${index === 0 ? ' primary' : ''}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a>`).join('')}</div>
   </article>
-  <div class="project-layout"><div class="product-detail-main">${gallery}<section class="panel product-detail-about"><h2>${en ? 'About' : '关于'}</h2><p>${escapeHtml(summary)}</p></section><section class="panel"><h2>${en ? 'Discovery history' : '收录记录'}</h2><ol class="timeline source-history">${sourceRows}</ol></section></div><aside class="project-sidebar">${discovery}<section class="panel"><h2>${en ? 'Catalog facts' : '产品库信息'}</h2><dl class="facts"><div><dt>${en ? 'First seen' : '首次收录'}</dt><dd>${escapeHtml(dateLabel(product.firstSeenDate, locale))}</dd></div><div${product.lastSeenDate === product.firstSeenDate ? ' class="detail-same-date"' : ''}><dt>${en ? 'Last seen' : '最近收录'}</dt><dd>${escapeHtml(dateLabel(product.lastSeenDate, locale))}</dd></div><div><dt>${en ? 'Sources' : '数据来源'}</dt><dd>${product.sources.length}</dd></div></dl></section></aside></div>
+  <div class="project-layout"><div class="product-detail-main">${gallery}<section class="panel product-detail-about"><h2>${en ? 'About' : '关于'}</h2><p>${escapeHtml(summary)}</p></section><section class="panel"><h2>${en ? 'Discovery history' : '收录记录'}</h2><ol class="timeline source-history">${sourceRows}</ol></section></div><aside class="project-sidebar">${discovery}<section class="panel"><h2>${en ? 'Catalog facts' : '产品库信息'}</h2><dl class="facts"><div><dt>${en ? 'First seen' : '首次收录'}</dt><dd>${escapeHtml(dateLabel(product.firstSeenDate, locale))}</dd></div><div${product.lastSeenDate === product.firstSeenDate ? ' class="detail-same-date"' : ''}><dt>${en ? 'Last seen' : '最近收录'}</dt><dd>${escapeHtml(dateLabel(product.lastSeenDate, locale))}</dd></div><div><dt>${en ? 'Sources' : '数据来源'}</dt><dd>${product.sources.length}</dd></div>${repositoryFacts}</dl>${snapshot}</section></aside></div>
   <section class="comments-panel" data-giscus-comments data-giscus-repo="null-object-0000/devtrends-comments" data-giscus-repo-id="R_kgDOUYgtow" data-giscus-category="Announcements" data-giscus-category-id="DIC_kwDOUYgto84DFetK" data-giscus-term="${escapeHtml(commentTerm)}" data-giscus-lang="${locale}"><div class="comments-heading"><h2>${en ? 'Discuss this product' : '讨论这个产品'}</h2></div><div class="giscus"></div></section></main>${D.footerHtml({ locale, homePath: localPath('/', locale), icp: ICP })}<script id="page-data" type="application/json">${json(pageData)}</script><script src="/shared.js?v=${ASSET_VERSION}" defer></script><script src="/app.js?v=${ASSET_VERSION}" defer></script></body></html>`;
 }

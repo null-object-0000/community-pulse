@@ -57,6 +57,21 @@ test('short and empty descriptions never duplicate and never empty the About pan
   }
 });
 
+test('product detail localizes source history and shows available repository snapshot facts', async () => {
+  const { renderProductPage } = await import('../worker/project-page.mjs');
+  const github = { stars: 0, license: { spdx_id: 'MIT' }, snapshotDate: '2026-07-11' };
+  const repository = { ...product, githubRepo: 'acme/tool', route: '/projects/acme/tool/', item: { ...TITAN, github } };
+  const en = renderProductPage({ ...model, product: repository }, 'en');
+  assert.match(en, /<b>Product Hunt<\/b>.* · 1 observation<\/p>/);
+  assert.match(en, /<dt>Stars<\/dt><dd>0<\/dd>/);
+  assert.match(en, /<dt>License<\/dt><dd>MIT<\/dd>/);
+  assert.match(en, /Repository snapshot · Jul 11, 2026/);
+  const zh = renderProductPage({ ...model, product: repository });
+  assert.match(zh, /<b>Product Hunt 新品<\/b>.* · 1 次收录<\/p>/);
+  assert.match(zh, /<dt>许可证<\/dt><dd>MIT<\/dd>/);
+  assert.doesNotMatch(renderProductPage(model, 'en'), /<dt>Stars<\/dt>|<dt>License<\/dt>|Repository snapshot/);
+});
+
 test('product detail tag row drops collection scaffolding and keeps real topics', async () => {
   const { renderProductPage } = await import('../worker/project-page.mjs');
   const expected = {
