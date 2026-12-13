@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "v2ex",
+  "sourceName": "V2EX · 分享创造",
+  "targetDate": "2026-12-14",
+  "timezone": "Asia/Shanghai",
+  "status": "ok",
+  "complete": true,
+  "fetchedAt": "2026-12-13T17:02:02.280Z",
+  "itemCount": 10,
+  "contentSha256": "b625e0eccb427392631a1b972c15274f8de398c33fb57399f94c83a7a1f0dab3",
+  "capture": {
+    "mode": "observed-snapshot",
+    "historicalBackfillSupported": false,
+    "endpoint": "https://www.v2ex.com/api/topics/show.json",
+    "requestUrl": "https://www.v2ex.com/api/topics/show.json?node_name=create",
+    "effectiveUrl": "https://www.v2ex.com/api/topics/show.json?node_name=create",
+    "httpStatus": 200,
+    "contentType": "application/json;charset=UTF-8",
+    "nodeName": "create",
+    "nodeTitle": "分享创造",
+    "apiReturnsLatestOnly": true,
+    "topicsCreatedOnObservedDay": 2,
+    "bodyByteLength": 76479,
+    "topicIds": [
+      1264371,
+      1264370,
+      1264369,
+      1264357,
+      1264352,
+      1264350,
+      1264347,
+      1264346,
+      1264345,
+      1264338
+    ]
+  },
+  "records": [
+    {
+      "topicId": 1264371,
+      "title": "Chrome 那只断网小恐龙，做了个持械版",
+      "url": "https://www.v2ex.com/t/1264371",
+      "author": "w3cay",
+      "createdAt": "2026-12-13T16:24:19.000Z",
+      "createdAtEpoch": 1797179059,
+      "replies": 0,
+      "content": "小恐龙游戏持械版，Chrome 断网那只的改造版。\r\n\r\n26 种武器掉在跑道上，捡到自动开火。手枪、猎枪、加特林、光剑、火箭筒、激光炮，还有龙息炮这种传说货。一把只够打四五秒，打完就没了，中间那段还是得自己跳。\r\n\r\n障碍加了落石和翼龙。翼龙最烦，后期会在三个高度出现，还会自己上下摆，背高度没用，得看节奏。仙人掌还是那样，单棵、双连、三连。\r\n\r\n天色会变，白昼黄昏星空。好看是好看，但跑到星空那段基本已经手忙脚乱了。\r\n\r\n6000 分通关，我最快三分半，后面还有无尽模式。\r\n\r\n电脑 ↑/W 跳，↓/S 蹲，空格暂停。手机上点屏幕跳、下滑蹲，虚拟按键被我删了，太挡视线。\r\n\r\nhttps://dino.caydock.com/zh/\r\n\r\n难度调了好几版，现在自己玩也经常死在鸟上。你们试试是不是太狠。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264370,
+      "title": "[分享创造] 做了个专门帮人“钓马斯克”的 AI，每条帖子先让 AI 扮马斯克面试一遍",
+      "url": "https://www.v2ex.com/t/1264370",
+      "author": "chzhenhua",
+      "createdAt": "2026-12-13T16:06:45.000Z",
+      "createdAtEpoch": 1797178005,
+      "replies": 0,
+      "content": "“钓鱼马斯克”在 AI 圈是个梗。我们觉得这活人干太累，就做了个 AI 来干。刚上线，还没有成功案例，主要来讲讲怎么做的，欢迎拍砖。\r\n\r\n**盯**：每 90 秒拉一次他的动态，只接刚发不久的新帖，保留最近几天的帖子当“他的口味”。\r\n\r\n**写**：用 Claude 写两种东西：每天一条发在用户自己主页的帖子（常常配梗图）；他发了合适的帖子时，再写回复草稿。\r\n\r\n**面试（最好玩的部分）**：直接问模型“马斯克会不会回这条”，它几乎总说会，因为它偏爱自己写的东西。所以改成盲选：\r\n- 先让模型读他最近的原话回复，进入角色；\r\n- 再把我们的草稿和一批他真的划走了的帖子混在一起打乱，让它挑“他最可能回哪条”，它不知道哪条是我们写的；\r\n- 挑不中就带着原因重写，最多三轮。\r\n\r\n**发**：用户自己点发布，我们不碰账号密码。\r\n\r\n7 天 $99。马斯克回不回谁也保证不了，这个大家都懂。\r\n\r\nhttps://rod.growskey.ai/r/7208",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264369,
+      "title": "做了个网页表格转 Excel 的 Chrome 扩展，保留 SKU 前导零和长订单号，想找库存/采购场景实测",
+      "url": "https://www.v2ex.com/t/1264369",
+      "author": "sufaith",
+      "createdAt": "2026-12-13T15:57:47.000Z",
+      "createdAtEpoch": 1797177467,
+      "replies": 0,
+      "content": "开发者自荐：GridSail 是我做的一个小工具，主要面向需要从网页整理库存、供应商价格表、研究数据的人。当前扩展功能免费，无需账号，表格在本机处理。\r\n\r\n## 想解决的具体问题\r\n\r\n- `000042` 这样的 SKU 导出后变成 `42`；\r\n- 长订单号进 Excel 后被科学计数法显示或改写；\r\n- 每次都要重新挑列、改列名和整理顺序。\r\n\r\nGridSail 可以读取已显示的 HTML / ARIA 表格，在侧栏选择、重排列、筛选行，导出真正的 `.xlsx`。编码默认按文本保存，数量、单价列可以明确选择对应数值格式。多页需要手动翻页，再点击「读取并加入」。\r\n\r\n## 先看样例，再决定要不要安装\r\n\r\n合成样例（可直接下载 Excel，对照 SKU 与长订单号）：\r\nhttps://gridsail.vercel.app/zh/use-cases/sku-to-excel.html\r\n\r\nChrome 商店：\r\nhttps://chromewebstore.google.com/detail/bkcdodonimcidhojglfacgkdmndffnlf?utm_source=v2ex&utm_medium=community&utm_campaign=first_users&utm_content=launch\r\n\r\n安装后，可以打开 https://gridsail.vercel.app/demo/source.html ，点击工具栏 GridSail 图标，选择表格、导出 Excel，核对 SKU 与原表是否一致。测试页全是合成数据。\r\n\r\n## 边界先说清楚\r\n\r\n只读取主网页中已渲染的表格；虚拟列表只有已渲染行。不支持图片/PDF OCR、画布表格、内嵌框架、自动翻页，也不能找回来源里已经丢失的数字。每合集最多 10,000 行、100 列及 4 MB。\r\n\r\n这次主要想找真实做库存、采购或核价的朋友试一下：你的表格结构是什么、哪一步失败、希望 Excel 最终长什么样？请用脱敏描述，不要贴客户资料或内部订单。若每周都有固定列名和清理规则，也欢迎说说具体需求，先确认现有功能能否解决。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264357,
+      "title": "你们都在用 AI 写新工具，我用 AI 实现老理想",
+      "url": "https://www.v2ex.com/t/1264357",
+      "author": "moonswamp",
+      "createdAt": "2026-12-13T14:22:03.000Z",
+      "createdAtEpoch": 1797171723,
+      "replies": 2,
+      "content": "AI 时代是最好的时代，AI 时代也是最差的时代！\r\n\r\nAI 可以让你的奇思妙想变成现实，AI 也让所有人都可以轻松的复刻你的项目！\r\n\r\n我个人倒觉得无所谓，当成自己的日常辅助工具，结合自己的业务，能实现自动化，小辅助就是好的！ \r\n\r\n不过业余的时候也想过，那些年我想做但是不会做的东西（只会 HTML），让 AI 帮我做出来吧，没人看没人用，完成自己的一份情怀：\r\n\r\n目前上线一个计算器工具站：\r\n\r\nhttp://calccc.com/  （基本死了，Google 不收录了，不过我还是乐此不疲）\r\n\r\n还有更多古老的想法，有时间就慢慢实现它。。。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264352,
+      "title": "做了一个面向程序员面试与外企求职的实时桌面 AI 搭档 Interview AiMate（同时免费开放了 2808 道双语 LeetCode 模式库 + 20 个 MCP 接口）",
+      "url": "https://www.v2ex.com/t/1264352",
+      "author": "hsowan",
+      "createdAt": "2026-12-13T13:48:19.000Z",
+      "createdAtEpoch": 1797169699,
+      "replies": 4,
+      "content": "大家好，最近把打磨了很久的独立项目 **Interview AiMate** 正式上线了：\r\nhttps://interviewaimate.com/zh?utm_source=v2ex&utm_medium=community&utm_campaign=v1_launch\r\n\r\n起因是身边不少朋友在面外企远程岗、或者高压 Live Coding / 系统设计连环追问时，明明底子不错却容易现场嘴瓢或大脑空白。市面上的通用套壳聊天窗口一来会抢焦点，二来容易脱离候选人真实简历瞎编（俗称 AI Slop，面试官追问一句细节就崩）。\r\n\r\n所以我们在工程上重点啃了几个硬骨头：\r\n1. **被动焦点桌面端（macOS arm64/x64 + Windows）**：全程不抢当前 IDE / 浏览器 / 会议窗口焦点，支持透明度（15%–100%）与平滑快捷键滚动；上线前也做了免登录的屏幕共享边界自测页：https://interviewaimate.com/zh/tools\r\n2. **双声道语音隔离 + 五层回声抑制**：把系统声音（面试官）和麦克风（候选人）严格分开，长时面试后台异步做签名账本摘要压缩，多轮追问不会丢上下文；外企场景支持实时英语双语对照。\r\n3. **拒绝编造履历**：回答严格锚定你提前上传的真实简历 + 目标岗位 JD + 个人知识库（FTS + pgvector RRF 混合检索），只输出第一人称可直接开口的要点。\r\n4. **截图快通道 + 10 分钟语音跨模态追问**：遇到 OA 或白板架构题，快捷键静默框选即可拆解思路与复杂度，后续面试官口头追问会自动衔接刚才这道题的上下文。\r\n5. **开发者友好（原生支持 MCP）**：开放了 20 个 MCP Tools，可以直接挂进你的 Claude Desktop / Cursor 里复盘面试表现或整理八股小抄。\r\n\r\n即使你暂时不需要桌面端，官网上整理的 **2,808 道中英双语 LeetCode 题解（按解题模式 Sliding Window / DP / Graph 等归类，带面试官追问点与易错坑）** 和 **530 道中文岗位高频题（带思维导图）** 都是完全免登录公开可看的：\r\n- LeetCode 模式库：https://interviewaimate.com/zh/leetcode/patterns\r\n- 岗位高频题库：https://interviewaimate.com/questions\r\n\r\n提供免费额度可直接注册体验，密集面试期也有按周计费的轻量周卡。欢迎 V 友体验拍砖，有任何 Bug 或功能建议我都在帖子里实时修！",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264350,
+      "title": "做了一个零广告免登录的法律速算与法考刷题桌面网页版，支持微信扫码和小程序云同步",
+      "url": "https://www.v2ex.com/t/1264350",
+      "author": "gotkx",
+      "createdAt": "2026-12-13T13:14:00.000Z",
+      "createdAtEpoch": 1797167640,
+      "replies": 2,
+      "content": "身边做小公司、干 HR 或者备考法考的朋友，平时经常要干两件挺折腾的事。\r\n\r\n一件是算各种法定口径的账——比如买卖合同逾期，要对照人民银行不同期次的 LPR 分段算利息；离职核对经济补偿金（N / N+1 / 2N）或未休年假 3 倍折算；起诉前估一下一审受理费、保全费；或者临时要找最高法那 226 份要素式起诉状/答辩状示范文本。搜出来的网页大多广告满屏、LPR 数据还停在两年前，点导出动不动就弹收费墙或者强行要手机号。\r\n\r\n另一件是用电脑或 iPad 刷法考题。民法、民诉那些四五百字的长案情题，在手机小屏上盯半小时眼睛就酸，而且很多刷题 App 开屏广告和卖课弹窗比题还多。\r\n\r\n前段时间干脆把之前维护的小程序用 uni-app 同源适配出了一个桌面/iPad 网页工作台，挂在 https://law.cekaitech.cn/?from=v2ex_launch ，尽量做得克制一点：\r\n\r\n- **打开直接用，不设登录墙和广告**：不强制注册、不弹手机号授权，默认所有刷题进度和测算记录都存在浏览器本地。\r\n- **想换设备时支持微信扫码云同步**：昨天刚把小程序 v0.4.23 过审推了全量，现在电脑/iPad 网页端左下角点扫码，用微信扫一下同名小程序「阳律通」确认，就能把电脑上刷过的题、收藏的好题、错题本和测算记录夹自动同步到手机上（反过来也一样），不用再折腾账号密码。\r\n- **22 项公开标准速算工具 + 226 份示范文本**：LPR 跨期自动分段计息（金额实时转人民币大写，算完直接导出 .docx 和 .xlsx 明细表）、26 项法定档目诉讼费/保全费/执行费、劳动经济补偿金、年休假折算、迟延履行加倍利息、最高法 226 份要素式示范文本检索直下。\r\n- **2,000+ 道按现行有效法条整理的实务题 + 60 组法定期间遮字自测**：桌面端配了右侧答题卡和键盘快捷键（A–D / 1–4 选答案、方向键切题、S 收藏），刷起来比在手机上滑屏顺手很多。\r\n\r\n边界先说清楚：纯公开标准公式与公开法条学习工具，不做案源引流，也不提供人工法律咨询，测算结果仅作核对参考。\r\n\r\n如果平时工作或备考用得上，欢迎直接试用拍砖。有哪项计算口径不对、缺常用工具，或者桌面端快捷键/布局不顺手的，直接回帖提，我看到了都会改。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264347,
+      "title": "基于 decision API 做了一个垃圾内容过滤器",
+      "url": "https://www.v2ex.com/t/1264347",
+      "author": "wmax43906",
+      "createdAt": "2026-12-13T13:03:39.000Z",
+      "createdAtEpoch": 1797167019,
+      "replies": 0,
+      "content": "https://i.imgur.com/srlukjQ.png  https://i.imgur.com/Sr8UDy7.png \r\n![](https://i.v2ex.co/VTAvus4B.png)\r\n\r\n![](https://i.v2ex.co/f898XPW8.png)\r\n https://i.imgur.com/cTJuvPv.png \r\n![](https://i.v2ex.co/2tnzre43.png)\r\n\r\n主要是之前刷 X 的时候，感觉垃圾太多了，全是 AI，就做了这么个过滤器。\r\n\r\nhttps://chromewebstore.google.com/detail/slopstamp/hhikcjbcchcnapdbiacnopnbojhpaogk\r\nhttps://github.com/Popcornnnnnnnn/ai-slop",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264346,
+      "title": "独立开发了一个跑在 iPhone 上的 AI Agent，支持本地 Linux 、SSH、Skills、插件和生成式 UI",
+      "url": "https://www.v2ex.com/t/1264346",
+      "author": "codelover612",
+      "createdAt": "2026-12-13T13:00:54.000Z",
+      "createdAtEpoch": 1797166854,
+      "replies": 0,
+      "content": "![Cuebo](https://i.imgur.com/dP3NcwW.jpeg)\r\n大家好，最近一直在开发一款叫 **Cuebo** 的 iOS App，想和大家分享一下。\r\n\r\n做这个 App 的初衷很简单，希望手机上也能有一个真正能帮我干活的 AI Agent。\r\n\r\nAgent 的运行和任务调度都在手机本地完成，可以使用内置的 Linux 环境执行命令，也可以通过 SSH 连接自己的电脑、NAS 或远程服务器。\r\n\r\n## 目前能做什么？\r\n\r\n### 1. 本地 Linux 和远程 SSH\r\n\r\n内置基于 iSH 的 Linux 环境，可以运行 Python、执行命令、处理文件。也可以连接远程服务器，让 Agent 帮你检查服务状态、分析日志、处理数据。\r\n\r\n### 2. 浏览器和生成式 UI\r\n\r\nAgent 可以自主操作浏览器获取信息，并将结果以可交互的卡片、图表展示在对话中。\r\n\r\n比如我让它分析英伟达的财报，它会自己打开浏览器查阅财报原文，提取关键数据，生成图表。继续追问营收构成，还可以让它把分析结果整理成一份 PDF。\r\n\r\n### 3. 让 Agent 给自己写插件\r\n\r\n这是我个人比较喜欢的功能。\r\n\r\n比如给它发一张健康 App 的截图，让它帮我做一个健康插件。它可以自己编写并安装插件，授权后读取 Apple 健康数据，生成一个可以长期使用的健康看板。\r\n\r\n插件可以有独立的 UI，也可以给 Agent 提供新的工具。\r\n\r\n### 4. 其他能力\r\n\r\n- 支持 Skill、MCP、插件扩展\r\n- 支持多 Agent 群聊和独立记忆\r\n- 支持知识库、图片生成、文件处理\r\n- 支持连接日历、提醒事项、健康等系统 App\r\n- 支持定时任务和地理位置触发\r\n\r\n## 关于运行方式\r\n\r\nCuebo 需要自行配置模型，支持 DeepSeek、OpenAI 等模型及自定义接口。\r\n\r\nAgent 在手机本地运行，模型推理由你配置的模型服务提供。使用本地 Linux 无需额外部署服务器。\r\n\r\n目前还在持续迭代中，欢迎喜欢折腾 AI Agent、NAS 和自动化的朋友体验一下。\r\n\r\n也很好奇大家希望手机上的 Agent 能帮自己做些什么。\r\n\r\n**App Store 下载**\r\n\r\nhttps://apps.apple.com/app/id6826773106",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264345,
+      "title": "对于大家提的智能组织，我是这样看的",
+      "url": "https://www.v2ex.com/t/1264345",
+      "author": "tayanxunhua",
+      "createdAt": "2026-12-13T13:00:45.000Z",
+      "createdAtEpoch": 1797166845,
+      "replies": 0,
+      "content": "很多公司都在鼓励员工上传知识库到公共文档，还鼓励大家维护知识库。\r\n他们也在鼓励员工多写一些 skill，把自己的经验沉淀下来，当离职的时候，可以让新人快速的接手。\r\n但，我觉得这很反人性。都共享出去，员工还剩下什么？\r\n\r\n我的想法是：公司别再让员工提交知识库了，直接跟员工的 Agent 对话。Agent 运行在员工自己的电脑上，能读什么由员工定，员工点了发送才会发出去。\r\n\r\n想法和演示在这里：https://coteam3.com/zh/\r\n你们觉得如何？",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1264338,
+      "title": "[首发+送码] Mirror Hub：用手机远程控真机/模拟器，补齐 AI Coding 开发 App 的最后一步验收",
+      "url": "https://www.v2ex.com/t/1264338",
+      "author": "Prompto",
+      "createdAt": "2026-12-13T12:37:13.000Z",
+      "createdAtEpoch": 1797165433,
+      "replies": 23,
+      "content": "做客户端开发的朋友应该都有类似体验：出门在外已经很习惯直接拿手机给 Codex / Claude Code / 其他 Coding Agent 派开发任务，或者用 UU 远程控制家里的电脑。写代码和编译这一步其实早就能离开工位了，但验收 App 的 UI 和交互一直很麻烦：\r\n\r\n代码改完、包打好了，测试真机和模拟器都跑在公司或家里的电脑上。在手机小屏里开远程桌面去戳模拟器非常别扭，手势、缩放、文字输入都很折腾。\r\n\r\n为了顺手解决自己的这个痛点，我做了一个小工具 **MirrorHub**，把「手机远程派任务 → 手机直接操控测试机/模拟器验收」这条链路接了起来。\r\n\r\n### 它能做什么\r\n\r\n在电脑上跑起本地网关（支持 macOS / Windows / Linux），流量只走你自己的局域网、Tailscale 或公司 VPN，不经过第三方中转：\r\n\r\n用自己手里的手机就能直接操控连在这台电脑上的 **Android、iOS、鸿蒙真机及模拟器**：\r\n\r\n- **远程开机模拟器**：直接在手机端拉起电脑上的 Android AVD 或 iOS 模拟器，就绪自动连接。\r\n- **一键解锁**：测试机息屏锁屏也不用慌，密码加密保存在本地，远程一点即可自动唤醒并解锁。\r\n- **跨设备复制粘贴**：主控与被控端双向同步文本，粘贴测试账号、文案或报错信息一步到位。\r\n- **多端分屏与同框合录**：Android / iOS 并排（或四格）同屏对比验收，支持直接多屏同框录屏。\r\n- **画中画小窗**：切去回消息或继续给 AI 派任务时，测试机画面留在小窗里实时查看。\r\n![MirrorHub 首页设备列表](https://getmirrorhub.com/assets/screenshots/home.jpg)\r\n\r\n![MirrorHub 双屏同控与合录](https://getmirrorhub.com/assets/screenshots/split-recording.jpg)\r\n\r\n\r\n### 下载地址\r\n\r\n- Google Play：[https://play.google.com/store/apps/details?id=app.mirrorhub.remote](https://play.google.com/store/apps/details?id=app.mirrorhub.remote)\r\n- 官网：[https://getmirrorhub.com/](https://getmirrorhub.com/)\r\n- 注：目前先上了 Android 版，iOS 版正在准备上架中，可以先收藏官网或评论区蹲一下。\r\n\r\n### 送码活动\r\n\r\n送 **20 个 Google Play 终身会员兑换码**：欢迎各位 V 友体验，有任何顺手的新需求也可以直接在楼下提，我会尽量跟进。\r\n\r\n\r\nM3WN3DXH44ZME46480RRREU\r\nY1NDFKTH7SF55MDJYEHU9QU\r\nTTFE16N98PDSTWXZQ6TBFFH\r\n3J7MDU8K4B0A4QUYVSNPJYS\r\nWC0ZQJ2QS6CTX41ULCXSFMJ\r\nPJFDC4A4XKY1CE8VU4ZBAXD\r\nCMBP3WV6DGBMRSFTP8Y6712\r\nYA5W63Q934YHTE5M2RCDGGC\r\nL2PXT12QFZCTDWD1T7N8BA6\r\nQTTBFAVE1ZHQ4N68ZWV6XNX\r\nNQNEQEF0XZPB130YNLE0H37\r\n56S94WL5Z2GVVQV51P6AUSZ\r\nHQENFGX0Z1F8BXDXMVJJ0NF\r\nDX8LSFA8G4DWQD7Y443ATKY\r\nD9LHMWG55YKS772FA8R2MNW\r\nME3AS1N8J12F5GKR6ZNV1YU\r\nRSQCD1B0CSECN0LADNJLWWP\r\nK3SMD86RAGKQY5Q3DM6HNGJ\r\nHUQTQ52UTU7Q7ZRRB5GURGR\r\nYZ3HUJPDL4JNZEHQSNYSF8T",
+      "nodeName": "create"
+    }
+  ],
+  "response": {
+    "transferEncoding": "base64",
+    "contentEncoding": "gzip",
+    "body": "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"
+  }
+}
