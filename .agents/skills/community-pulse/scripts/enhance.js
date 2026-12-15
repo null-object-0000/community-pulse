@@ -217,6 +217,7 @@ ${categoryRules}
 再从以下受控分面中选择标签，只能使用列出的 ID：
 ${facetRules}
 ${travelNote}
+家庭选菜、视频转菜谱、备菜和跟做归 home-cooking。消费者判断是否值得买、比较商品、衡量持有成本或维修换新归 purchase-decisions。两者都不重复标 lifestyle-entertainment。餐厅经营、商家促销和普通记账不属于这两个子主题。
 useCases 表示项目解决的业务场景，必须选 1–2 个；标注了二级主题的必须先看二级主题，命中就只写那个最细的 ID，不要再写它的上级（例如小说创作只写 novel-writing，不要同时写 content-creation）；agentRoles 只在项目属于 Agent 生态时选 0–2 个，并区分垂直 Agent、能力扩展、管理编排、可观测性、评测安全和运行时；productForms 选 0–2 个；platforms 选 0–3 个；integrations 选 0–5 个。编程语言不是运行平台，不要把 Python、TypeScript 等填进 platforms。没有可靠证据的可选分面返回空数组。
 描述来自社区投稿，可能混着投稿模板的字段名（「项目地址」「项目标题」「项目描述」「必写」「类别」等）、空字段占位（「No response」「暂无」「待补充」）、残缺标签（「官网有演示：」）或 markdown 链接语法。摘要只写项目本身：不要出现这些字段名、占位符、模板残句和链接语法。
 不添加原文没有的信息，不输出宣传套话或解释。只输出严格 JSON：{${requested}}

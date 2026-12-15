@@ -136,8 +136,23 @@ const latest = dates[0] || null;
 const latestTotal = D.readerItems(reports[0] || { results: [] }).length;
 const trends = siteSnapshot.trends;
 const catalogClusters = trends.catalogClusters || trends.clusters;
+const { lifestyleLibraries } = require('./catalog/lifestyle-topics.js');
+const libraries = lifestyleLibraries(trends, cluster => JSON.parse(fs.readFileSync(
+  path.join(siteSnapshotDir, 'categories', cluster.dataPath.replace(/^\/data\/trends\//, '')), 'utf8')).projects);
+const derived = new Map();
+for (const { cluster, payload } of libraries) {
+  const index = catalogClusters.findIndex(row => row.key === cluster.key);
+  if (index < 0) catalogClusters.push(cluster);
+  else catalogClusters[index] = cluster;
+  derived.set(cluster.dataPath, payload);
+}
+trends.clusters = catalogClusters.filter(cluster => cluster.recentCount > 0);
 for (const cluster of catalogClusters) {
   if (!cluster.dataPath) continue;
+  if (derived.has(cluster.dataPath)) {
+    write(cluster.dataPath.slice(1), JSON.stringify(derived.get(cluster.dataPath)));
+    continue;
+  }
   const snapshotFile = path.join(siteSnapshotDir, 'categories', cluster.dataPath.replace(/^\/data\/trends\//, ''));
   if (!fs.existsSync(snapshotFile)) throw new Error(`Missing category snapshot: ${snapshotFile}`);
   write(cluster.dataPath.replace(/^\//, ''), fs.readFileSync(snapshotFile));

@@ -217,3 +217,44 @@ test('an under-covered language snapshot suppresses the language lens instead of
   const restored = buildTrends(reports, '2026-09-13', { languages: complete });
   assert.ok(restored.clusters.some(cluster => cluster.key === 'languages:typescript'));
 });
+
+test('home cooking and purchase decisions refine historical lifestyle labels', () => {
+  const historical = { useCases: ['lifestyle-entertainment'], platforms: ['web'] };
+  for (const [title, id, label] of [
+    ['家庭点菜，视频转菜谱，按食材备菜', 'home-cooking', '家庭烹饪'],
+    ['Shared meal planner with a grocery list', 'home-cooking', '家庭烹饪'],
+    ['物品折旧和维修还是换新建议', 'purchase-decisions', '消费决策'],
+    ['Shopping assistant to compare products by cost per use', 'purchase-decisions', '消费决策'],
+  ]) {
+    const result = D.itemTaxonomy({ title, taxonomy: historical });
+    assert.deepEqual(result.useCases, [id]);
+    assert.deepEqual(result.platforms, ['web']);
+    assert.equal(D.facetPathLabel('useCases', id, 'zh-CN'), '生活与娱乐 › ' + label);
+  }
+  for (const title of ['AI agents share a recipe book for automated tasks', 'Restaurant POS recipe manager',
+    'Shopify shopping assistant for your store', 'Bitcoin price tracker', '家庭记账与预算', '机票比价工具']) {
+    assert.deepEqual(D.lifestyleTopics({ title }), [], title);
+  }
+});
+
+test('lifestyle snapshot rolls up cross-category products once, keeping first discovery and weekly counts', () => {
+  const { lifestyleLibraries } = require('../scripts/catalog/lifestyle-topics.js');
+  const model = {
+    latest: '2026-12-14', recent: { start: '2026-12-08', days: 7 },
+    baseline: { from: '2026-11-10', to: '2026-12-07', days: 28 },
+    catalogClusters: ['lifestyle-entertainment', 'business-growth', 'home-cooking'].map(id => ({ type: 'useCases', id })),
+  };
+  const product = (productId, title, trendDate) => ({ productId, title, trendDate, sourceId: 'test', projectPath: '/products/' + productId + '/' });
+  const fixtures = {
+    'lifestyle-entertainment': [product('a', '菜谱助手', '2026-12-14')],
+    'business-growth': [product('a', '菜谱助手', '2026-12-12'), product('b', '理性选购', '2026-11-28')],
+    'home-cooking': [product('c', 'Dinner Together', '2026-12-09')],
+  };
+  const [parent, cooking, buying] = lifestyleLibraries(model, row => fixtures[row.id]);
+  assert.equal(parent.payload.projects.length, 3);
+  assert.equal(parent.cluster.growthPercent, 700);
+  assert.equal(cooking.cluster.weekly.at(-1).count, 2);
+  assert.equal(cooking.cluster.projects[0].trendDate, '2026-12-12');
+  assert.equal(buying.cluster.recentCount, 0);
+  assert.equal(buying.cluster.ranges['4w'].count, 1);
+});

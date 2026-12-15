@@ -126,6 +126,8 @@
       ['desktop-productivity', '桌面效率', 'Desktop productivity'], ['business-growth', '商业与增长', 'Business & growth'],
       ['travel-mobility', '旅行与出行', 'Travel & mobility'],
       ['lifestyle-entertainment', '生活与娱乐', 'Lifestyle & entertainment'],
+      ['home-cooking', '家庭烹饪', 'Home cooking'],
+      ['purchase-decisions', '消费决策', 'Purchase decisions'],
     ],
     agentRoles: [
       ['vertical-agent', '垂直 Agent', 'Vertical agent'], ['capability-extension', 'Agent 能力扩展', 'Agent extension'],
@@ -153,12 +155,16 @@
   // its parent, so one project is never counted twice inside a single facet and a top-level topic's
   // numbers stay the sum of its direct hits plus its sub-topics.
   const taxonomyParents = {
-    useCases: { 'novel-writing': 'content-creation' },
+    useCases: {
+      'novel-writing': 'content-creation',
+      'home-cooking': 'lifestyle-entertainment',
+      'purchase-decisions': 'lifestyle-entertainment',
+    },
   };
   // 规则分类（`inferTaxonomy` / `itemTaxonomy`）的版本号：产品库把它写进
   // `taxonomy_assignments.processor_version`，日报的发布记录也记它 —— 规则一改，旧行存的标签
   // 与新行不可比，必须能一眼看出这一批是哪个版本产出的。
-  const taxonomyVersion = 'legacy-infer-v2';
+  const taxonomyVersion = 'legacy-infer-v3';
   // The trend page treats the primary implementation language as a third analytical lens. Keep it
   // deterministic and separate from editorial taxonomy so old reports participate immediately and
   // a model cannot turn synonymous spellings into incompatible time-series buckets.
@@ -268,8 +274,25 @@
     if (terms.length >= 2) return { relevant: true, reason: 'body-terms', head, body, matches: terms };
     return { relevant: false, reason: 'no-travel-evidence', head, body, matches: terms };
   }
+  // Prefer product descriptions over long README examples. A software recipe or a
+  // pricing table alone says nothing about cooking or consumer purchases.
+  function lifestyleTopics(item) {
+    const lead = value => String(value || '').slice(0, 180);
+    const text = [item.title, item.titleEn, item.tagline, lead(item.summary || item.content),
+      lead(item.summaryZh), lead(item.summaryEn), lead(item.description), lead(item.github?.description),
+      ...(item.tags || []), ...(item.github?.topics || [])].filter(Boolean).join(' ');
+    const topics = [];
+    const cooking = /菜谱|食谱|下厨|做饭|做菜|备菜|配餐计划|一周菜单|今天吃什么|家常菜|烹饪(?:助手|步骤|教程)|食材.{0,12}(?:推荐菜|搭配|做法)|\b(?:meal[- ]plan(?:ner|ning)|meal prep|home cooking|cooking (?:assistant|app|guide|companion)|(?:save|import|organize|cook|share|discover|find|generate|collect|brings you) (?:your |any |new )?recipes?|recipe (?:manager|organizer|keeper|book|app|planner|importer|generator|finder)|recipes?.{0,45}(?:ingredients?|kitchen|grocery|cooking|meals?)|(?:ingredients?|kitchen|grocery|cooking|meals?).{0,45}recipes?)\b/i;
+    const unrelatedRecipe = /AI agents|food business|餐厅管理|餐饮收银|(?:code|workflow|automation|prompt|agent|software|deployment|model merging) recipes?|食谱游戏|游戏攻略|fan-made|restaurant (?:pos|management)|personal trainers|workout and meal|costs and profits|app shutdowns/i;
+    if (cooking.test(text) && !unrelatedRecipe.test(text)) topics.push('home-cooking');
+
+    const shopping = /(?:消费|购物|购买|换新)决策|是否值得(?:购买|升级)|换新建议|以旧换新|买前对比|买前决策|理性(?:消费|选购)|冲动消费|反消费主义|购物助手|购物\s*skill|值得买|要不要买|买不买|选购指南|(?:商品|购物|全网|全球|跨平台|电商)比价|比价(?:工具|助手|网站|平台)|历史低价|商品(?:参数|价格|性能)?(?:对比|比较|追踪)|商品价格追踪|物品.{0,10}(?:折旧|日均成本|使用成本)|维修.{0,10}换新|\b(?:shopping (?:assistant|copilot|advisor|companion|agent)|(?:buying|purchase|shopping) decisions?|should (?:i|you) buy|(?:check|compare|try on|look on you|decide) .{0,45}before you buy|impulse buy(?:ing|s)?|compare products|product comparisons?|cost per (?:wear|use)|price (?:tracker|comparison)|compare (?:game |pc game |product )?prices across|(?:amazon|shopping|products?).{0,35}price (?:history|tracking))\b/i;
+    const nonConsumer = /机票|酒店|医疗比价|旅行比价|travel comparison|food business|travel companion|travel planner|domain investors?|your site|amazon product research|bus fare|airfare|\bflights?\b|hotels?|eSIM|coach hire|ecommerce questions|your business|shopify|storefront|resellers?|amazon fba|your (?:customers|store|sales)|conversion rate|price tracking api|peptide|flight price|(?:bitcoin|crypto|stock|token) price|电商运营|商家后台|中转站|API.{0,6}比价|订阅比价|AI聚合比价/i;
+    if (shopping.test(text) && !nonConsumer.test(text)) topics.push('purchase-decisions');
+    return topics;
+  }
   function inferTaxonomy(item) {
-    const text = taxonomyText(item), useCases = [], agentRoles = [], productForms = [], platforms = [], integrations = [];
+    const text = taxonomyText(item), useCases = lifestyleTopics(item), agentRoles = [], productForms = [], platforms = [], integrations = [];
     const add = (list, id, pattern) => { if (pattern.test(text) && !list.includes(id)) list.push(id); };
     add(useCases, 'novel-writing', /(?:novel|fiction|story).{0,24}(?:writ|author|creation)|(?:writ|author).{0,24}(?:novel|fiction|story)|小说创作|小说写作|写小说|网文.{0,12}(?:写|创作)|故事创作|写作助手/i);
     add(useCases, 'content-creation', /\b(?:content creation|creative writing|copywriting|image generation|video editing|media production)\b|内容创作|文案|写作|绘图|图像生成|视频创作|音频创作|剪辑/i);
@@ -318,6 +341,8 @@
     if (inferred.useCases.includes('travel-mobility') && !explicit.useCases.includes('travel-mobility')) {
       explicit.useCases = ['travel-mobility', ...explicit.useCases.filter(id => id !== 'lifestyle-entertainment')].slice(0, 2);
     }
+    const topics = inferred.useCases.filter(id => facetParent('useCases', id) === 'lifestyle-entertainment');
+    explicit.useCases = [...topics, ...explicit.useCases];
     return normalizeTaxonomy(explicit);
   }
   // Facet tags carry the id and its hierarchy so a caller can label a sub-topic and still say what it
@@ -1199,5 +1224,5 @@
       : '';
     return `<footer class="footer"><a class="footer-brand" href="${homePath}">DevTrends <span>↗</span></a><p>${t(locale, 'footer')}</p><a href="https://models.devtrends.site/">${t(locale, 'modelPricing')}</a><a href="https://umanager.devtrends.site/">${locale === 'en' ? 'UManager · Ubuntu software' : 'UManager · Ubuntu 软件管家'}</a>${icpLink}</footer>`;
   }
-  return { titleFallback, withTitleFallback, origin, DETAIL_SUMMARY_MIN, DETAIL_LEAD_MAX, detailLead, messages, topbarHtml, footerHtml, categories, taxonomyFacets, taxonomyParents, taxonomyVersion, languageFacets, normalizeTaxonomy, taxonomyHasValues, facetLabel, facetParent, facetChildren, facetAncestors, facetDescendants, facetLineage, facetPathLabel, itemLanguages, travelMobility, inferTaxonomy, itemTaxonomy, taxonomyTagEntries, taxonomyTags, visibleTagEntries, tagHtml, isCategoryId, t, escapeHtml, json, localPath, sourceName, sourceInfo, chipFilterMeta, chipFilterHtml, fitChipCount, safeUrl, managedImage, localImage, localImages, itemMark, markClass, hotlinkable, galleryHtml, mediaEntries, sameImageAsMark, repository, itemId, isClipped, canStickSidebar, visibleTags, summary, displayTitle, stripTitleLabel, reportItems, AUTHOR_DISPLAY_LIMIT, authorKey, templateFamily, authorToolSimilarity, applyAuthorPolicy, authorEntries, authorFoldLabel, renderAuthorFeed, readerItems, withdrawnSubmission, dropWithdrawnSubmissions, collapseProductDuplicates, itemCategory, itemCategories, metric, compact, dateLabel, trackedUrl, itemLinks, icon, renderItem, renderSwipeItem, boundedIndex, swipeStep, CARDS_STACK_DEPTH, swipeCommitDistance, swipeFlicked, swipeStackGeometry, swipeDeck, cardsProgressKey, readCardsProgress, writeCardsProgress };
+  return { titleFallback, withTitleFallback, origin, DETAIL_SUMMARY_MIN, DETAIL_LEAD_MAX, detailLead, messages, topbarHtml, footerHtml, categories, taxonomyFacets, taxonomyParents, taxonomyVersion, languageFacets, normalizeTaxonomy, taxonomyHasValues, facetLabel, facetParent, facetChildren, facetAncestors, facetDescendants, facetLineage, facetPathLabel, itemLanguages, travelMobility, lifestyleTopics, inferTaxonomy, itemTaxonomy, taxonomyTagEntries, taxonomyTags, visibleTagEntries, tagHtml, isCategoryId, t, escapeHtml, json, localPath, sourceName, sourceInfo, chipFilterMeta, chipFilterHtml, fitChipCount, safeUrl, managedImage, localImage, localImages, itemMark, markClass, hotlinkable, galleryHtml, mediaEntries, sameImageAsMark, repository, itemId, isClipped, canStickSidebar, visibleTags, summary, displayTitle, stripTitleLabel, reportItems, AUTHOR_DISPLAY_LIMIT, authorKey, templateFamily, authorToolSimilarity, applyAuthorPolicy, authorEntries, authorFoldLabel, renderAuthorFeed, readerItems, withdrawnSubmission, dropWithdrawnSubmissions, collapseProductDuplicates, itemCategory, itemCategories, metric, compact, dateLabel, trackedUrl, itemLinks, icon, renderItem, renderSwipeItem, boundedIndex, swipeStep, CARDS_STACK_DEPTH, swipeCommitDistance, swipeFlicked, swipeStackGeometry, swipeDeck, cardsProgressKey, readCardsProgress, writeCardsProgress };
 });
