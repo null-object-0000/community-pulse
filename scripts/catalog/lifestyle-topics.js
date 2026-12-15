@@ -6,6 +6,9 @@ const { rangeStats, offsetDate, buildCluster } = require('./build-site-snapshot.
 function lifestyleLibraries(model, readProjects) {
   const parent = 'lifestyle-entertainment';
   const children = D.facetChildren('useCases', parent);
+  // 已回填的库以当前标签为准，避免用新译文重猜分类，或把已撤下的关联重新加回来。
+  const available = new Set(model.catalogClusters.filter(row => row.type === 'useCases').map(row => row.id));
+  if (children.every(id => available.has(id))) return [];
   const groups = new Map([parent, ...children].map(id => [id, new Map()]));
   for (const cluster of model.catalogClusters) {
     if (cluster.type !== 'useCases') continue;

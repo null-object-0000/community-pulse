@@ -258,3 +258,9 @@ test('lifestyle snapshot rolls up cross-category products once, keeping first di
   assert.equal(buying.cluster.recentCount, 0);
   assert.equal(buying.cluster.ranges['4w'].count, 1);
 });
+
+test('published lifestyle topics keep their enhanced catalog membership', () => {
+  const { lifestyleLibraries } = require('../scripts/catalog/lifestyle-topics.js');
+  const catalogClusters = ['lifestyle-entertainment', 'home-cooking', 'purchase-decisions'].map(id => ({ type: 'useCases', id }));
+  assert.deepEqual(lifestyleLibraries({ catalogClusters }, () => assert.fail('should not reclassify translated summaries')), []);
+});
