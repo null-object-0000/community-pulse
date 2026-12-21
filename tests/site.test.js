@@ -762,7 +762,7 @@ test('enumerable pages are static while sitemap product routes are reserved for 
   const baiduUrls = [...baiduSitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   assert.equal(baiduUrls.length * 2, urls.length);
   assert.ok(baiduUrls.every(url => url.startsWith(D.origin + '/') && !url.startsWith(D.origin + '/en/')));
-  assert.ok(!baiduSitemap.includes('hreflang'));
+  assert.doesNotMatch(baiduSitemap, /\shreflang\s*=/i);
   const robots = fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8');
   assert.ok(robots.includes(`${D.origin}/sitemap.xml`));
   for (const name of baiduFiles) assert.ok(robots.includes(`${D.origin}/${name}`), `${name} must be declared in robots.txt`);

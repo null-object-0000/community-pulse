@@ -146,14 +146,14 @@ test('detectVersions 对认不出的语句返回空 —— 不猜、不乱上架
 });
 
 test('自动上架的语句按优先级从高到低排列（低优先级那步依赖高优先级已是 current）', () => {
-  assert.deepEqual(VERSION_PRIORITY, ['lifestyle-localize-v1', 'travel-localize-v1', 'catalog-localize-v1']);
+  assert.deepEqual(VERSION_PRIORITY, ['lifestyle-localize-v2', 'lifestyle-localize-v1', 'travel-localize-v1', 'catalog-localize-v1']);
   // 按主题增强的两批都要受日更保护。
-  assert.deepEqual(higherPriorityVersions('lifestyle-localize-v1'), []);
-  assert.deepEqual(higherPriorityVersions('catalog-localize-v1'), ['lifestyle-localize-v1', 'travel-localize-v1']);
+  assert.deepEqual(higherPriorityVersions('lifestyle-localize-v2'), []);
+  assert.deepEqual(higherPriorityVersions('catalog-localize-v1'), ['lifestyle-localize-v2', 'lifestyle-localize-v1', 'travel-localize-v1']);
   // catalog 的三条语句里，第三条正是「让位」。
   const catalog = buildStatements('catalog-localize-v1', higherPriorityVersions('catalog-localize-v1'));
   assert.equal(catalog.length, 3);
-  assert.match(catalog[2], /hi\.processor_version IN \('lifestyle-localize-v1','travel-localize-v1'\)/);
+  assert.match(catalog[2], /hi\.processor_version IN \('lifestyle-localize-v2','lifestyle-localize-v1','travel-localize-v1'\)/);
 });
 
 test('回滚稿把上架的版本整体退回 shadow（改线上数据必须有退路）', () => {

@@ -33,7 +33,7 @@ const RULE_ONLY_FACETS = ['languages'];
  * 按天增量跑的那批（覆盖面广但每条更短）。新版本加进来时排在其后（按版本名），
  * 永远赢不过列表里的版本。
  */
-const VERSION_PRIORITY = ['lifestyle-localize-v1', 'travel-localize-v1', 'catalog-localize-v1'];
+const VERSION_PRIORITY = ['lifestyle-localize-v2', 'lifestyle-localize-v1', 'travel-localize-v1', 'catalog-localize-v1'];
 
 /** @deprecated 旧名，正文激活沿用；新代码用 `VERSION_PRIORITY`。 */
 const CONTENT_PRIORITY = VERSION_PRIORITY;

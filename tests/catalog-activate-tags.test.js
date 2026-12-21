@@ -18,12 +18,13 @@ const {
 } = require('../scripts/catalog/activate-enrichment.js');
 
 test('优先级列表按高到低，最高优先级没有要保护的版本', () => {
-  assert.deepStrictEqual(VERSION_PRIORITY, ['lifestyle-localize-v1', 'travel-localize-v1', 'catalog-localize-v1']);
-  assert.deepStrictEqual(higherPriorityVersions('lifestyle-localize-v1'), []);
+  assert.deepStrictEqual(VERSION_PRIORITY, ['lifestyle-localize-v2', 'lifestyle-localize-v1', 'travel-localize-v1', 'catalog-localize-v1']);
+  assert.deepStrictEqual(higherPriorityVersions('lifestyle-localize-v2'), []);
+  assert.deepStrictEqual(higherPriorityVersions('lifestyle-localize-v1'), ['lifestyle-localize-v2']);
 });
 
 test('低优先级版本自动保护高优先级版本（不需要调用方传全）', () => {
-  assert.deepStrictEqual(higherPriorityVersions('catalog-localize-v1'), ['lifestyle-localize-v1', 'travel-localize-v1']);
+  assert.deepStrictEqual(higherPriorityVersions('catalog-localize-v1'), ['lifestyle-localize-v2', 'lifestyle-localize-v1', 'travel-localize-v1']);
 });
 
 test('不在优先级列表里的版本不产生保护语句（无从判断谁高谁低）', () => {
@@ -64,8 +65,8 @@ test('家庭烹饪和消费决策的主题增强独立于旅行批次，日更�
     const version = execFileSync(process.execPath, ['-p', "require('./scripts/catalog/enrich-travel.js').PROCESSOR_VERSION"], {
       cwd: require('node:path').resolve(__dirname, '..'), env: { ...process.env, TRAVEL_TERM: term }, encoding: 'utf8',
     }).trim();
-    assert.equal(version, term === 'travel-mobility' ? 'travel-localize-v1' : 'lifestyle-localize-v1');
+    assert.equal(version, term === 'travel-mobility' ? 'travel-localize-v1' : 'lifestyle-localize-v2');
   }
-  assert.deepEqual(higherPriorityVersions('travel-localize-v1'), ['lifestyle-localize-v1']);
-  assert.match(buildContentStatements(['catalog-localize-v1'])[0], /'llm:lifestyle-localize-v1', 'llm:travel-localize-v1'/);
+  assert.deepEqual(higherPriorityVersions('travel-localize-v1'), ['lifestyle-localize-v2', 'lifestyle-localize-v1']);
+  assert.match(buildContentStatements(['catalog-localize-v1'])[0], /'llm:lifestyle-localize-v2', 'llm:lifestyle-localize-v1', 'llm:travel-localize-v1'/);
 });

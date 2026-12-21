@@ -47,7 +47,7 @@ const PROCESSOR = 'enhance.travel';
 // shadow 行（那一行的输入可能比这里拉到的更新）。版本分开，两批互不覆盖。
 // 复用按主题回放流程时隔离正文和标签，避免激活或回滚时波及旅行批次。
 const PROCESSOR_VERSION = TERM === 'home-cooking' || TERM === 'purchase-decisions'
-  ? 'lifestyle-localize-v1' : 'travel-localize-v1';
+  ? 'lifestyle-localize-v2' : 'travel-localize-v1';
 // 标签回写用**单独的加工版本**：正文是 `llm:travel-localize-v1`，回写行是
 // `taxonomy-writeback-v1`。两者必须能分开回滚 —— 正文按 content_source 删，
 // 标签按 processor_version 删，混在一个版本里就只能整批退。
