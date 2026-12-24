@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "v2ex",
+  "sourceName": "V2EX · 分享创造",
+  "targetDate": "2026-12-25",
+  "timezone": "Asia/Shanghai",
+  "status": "ok",
+  "complete": true,
+  "fetchedAt": "2026-12-24T17:02:40.525Z",
+  "itemCount": 10,
+  "contentSha256": "d22bcc7afad5a4252a5b990567d0c704ddb72b0a49975131f576ee821b9e01dc",
+  "capture": {
+    "mode": "observed-snapshot",
+    "historicalBackfillSupported": false,
+    "endpoint": "https://www.v2ex.com/api/topics/show.json",
+    "requestUrl": "https://www.v2ex.com/api/topics/show.json?node_name=create",
+    "effectiveUrl": "https://www.v2ex.com/api/topics/show.json?node_name=create",
+    "httpStatus": 200,
+    "contentType": "application/json;charset=UTF-8",
+    "nodeName": "create",
+    "nodeTitle": "分享创造",
+    "apiReturnsLatestOnly": true,
+    "topicsCreatedOnObservedDay": 3,
+    "bodyByteLength": 80182,
+    "topicIds": [
+      1267415,
+      1267413,
+      1267410,
+      1267404,
+      1267403,
+      1267398,
+      1267396,
+      1267392,
+      1267391,
+      1267389
+    ]
+  },
+  "records": [
+    {
+      "topicId": 1267415,
+      "title": "做了一个开源的 AI 订阅比价与 API 中转站监测网站",
+      "url": "https://www.v2ex.com/t/1267415",
+      "author": "chaosDW",
+      "createdAt": "2026-12-24T17:00:19.000Z",
+      "createdAtEpoch": 1798131619,
+      "replies": 0,
+      "content": "# 做了一个开源的 AI 订阅比价与 API 中转站监测网站\r\n\r\n平时购买 ChatGPT、Claude、Gemini、Cursor 订阅，或者选择 API 中转站时，我经常遇到三个问题。\r\n\r\n- **渠道分散。** 商品分布在多个交易平台和独立站，查询价格费时。\r\n- **比价困难。** 直充、成品号、共享号、日抛号混在一起，最低价缺乏参考价值。\r\n- **中转站质量难以判断。** 商家宣称服务稳定、缓存命中率高、模型无降智，用户购买前很难验证。\r\n\r\n为了解决这些问题，我开发了一个开源网站 **AI Price Memory**。\r\n\r\n- 在线网站：https://ai.pricememo.cn\r\n- 开源仓库：[GitHub（MIT）](https://github.com/BeterXie/ai_price_radar)\r\n\r\n\r\n目前收录的数据如下。\r\n\r\n| 收录内容 | 数量 |\r\n|---|---:|\r\n| 公开店铺 | 1,055 家 |\r\n| 商品报价 | 21,000+ 条 |\r\n| 在售现货 | 6,900+ 条 |\r\n| API 中转站 | 35 家 |\r\n\r\n覆盖 ChatGPT、Claude、Gemini、Grok、X、Cursor 等主流订阅，以及邮箱、虚拟卡、礼品卡、VPS 等商品。\r\n\r\n## 一、订阅比价\r\n\r\n系统按照产品、交付方式、订阅周期和质保条件对商品分类。\r\n\r\n- 区分直充、成品号、半成品号、Team 席位、卡密、共享号等交付方式。\r\n- 仅使用可直接比较且有库存的商品计算主最低价。\r\n- 自动标记低于 1 元或低于同类商品中位价 40% 的报价。\r\n- 自动合并不同店铺的同款商品。\r\n\r\n## 二、店铺监测\r\n\r\n每家店铺提供以下统计数据。\r\n\r\n- 近 90 天价格和库存变化。\r\n- 店铺收录天数和报价存续时间中位数。\r\n- 近 30 天上新、下架和调价次数。\r\n- 异常低价占比。\r\n- 自动发货、质保情况和公开纠错记录。\r\n\r\n网站不设置商家信誉分，用户可以根据原始数据自行判断。\r\n\r\n## 三、API 中转站实测\r\n\r\n[查看中转站监测数据](https://ai.pricememo.cn/relays)\r\n\r\n系统每小时测试一次各中转站，记录以下指标。\r\n\r\n| 指标 | 测试内容 |\r\n|---|---|\r\n| 可用率 | 近 7 天请求成功率 |\r\n| 网络延迟 | TCP/TLS 连接耗时 |\r\n| 首字延迟 | 首字响应时间中位数 |\r\n| 总耗时 | 完成一次请求所需时间 |\r\n| 缓存读取比例 | 重复提交相同输入后的缓存读取情况 |\r\n\r\n另外，参考 Sub2API，增加了一个**鹈鹕骑自行车测试**。\r\n\r\n系统每小时要求各中转站的模型生成一幅“鹈鹕骑自行车”的 SVG 动画。\r\n\r\n网站保留近 7 天内最新的 12 幅作品，用户可以直接对比不同中转站的生成效果。该测试仅供参考，不能单独证明模型是否降智。\r\n\r\n## 四、价格提醒与实用工具\r\n\r\n网站还提供以下功能。\r\n\r\n- **行情监测**：涨价榜、降价榜、低价 Team 席位提醒和每周价格报告。\r\n- **到价通知**：支持邮箱、QQ 机器人和 Atom Feed。\r\n- **费用计算器**：根据实际用量，对比订阅与 API 的月度费用。\r\n- **在线 2FA 验证器**：支持批量导入、本地缓存和云端加密同步。\r\n- **JSON 格式转换**：支持 Session、CPA、Sub2、Codex 凭证格式转换，全部在浏览器本地完成。\r\n\r\n## 五、开发者接口\r\n\r\n网站提供只读 REST API 和静态 JSON 数据快照，支持程序和 AI Agent 直接获取报价。\r\n\r\n[查看开发者文档](https://ai.pricememo.cn/developers)\r\n\r\n## 六、技术栈\r\n\r\n| 模块 | 技术方案 |\r\n|---|---|\r\n| 前端 | Next.js 15、React 19、Tailwind CSS 4 |\r\n| 后端 | FastAPI、SQLAlchemy 2 |\r\n| 数据库 | PostgreSQL 16 |\r\n| 数据采集 | Python、Playwright、HTTP |\r\n| 数据发布 | 全量校验、原子切换快照 |\r\n\r\n## 七、使用说明\r\n\r\n网站仅收集和展示公开信息，不参与交易、收款、发货和售后，也不为商家提供担保。\r\n\r\n所有报价均保留原始链接和采集时间。\r\n\r\n网站设有少量广告和赞助位，用于支付服务器、数据采集和模型测试费用。赞助内容单独标注，不影响商品排序和统计结果。\r\n\r\n## 八、欢迎提出建议\r\n\r\n目前主要想听听大家对三个问题的看法。\r\n\r\n1. API 中转站还有哪些成本低、区分度高的测试指标？\r\n2. 商品分类和交付方式识别是否准确？\r\n3. 桌面端和移动端有哪些需要改进的地方？\r\n\r\n欢迎直接回帖、提交 Issue，或者在报价页面提交纠错信息。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267413,
+      "title": "做了一个视频下载器",
+      "url": "https://www.v2ex.com/t/1267413",
+      "author": "AlangHa",
+      "createdAt": "2026-12-24T16:46:29.000Z",
+      "createdAtEpoch": 1798130789,
+      "replies": 0,
+      "content": "国内外知名网站都可以下载，挺好用的。\r\n\r\n![](https://github.com/user-attachments/assets/578488ff-9d41-4419-9dba-00fa7638694b)",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267410,
+      "title": "做了个小工具，把不听话的软件关进“网络小黑屋”",
+      "url": "https://www.v2ex.com/t/1267410",
+      "author": "iamwilliamxin",
+      "createdAt": "2026-12-24T16:35:23.000Z",
+      "createdAtEpoch": 1798130123,
+      "replies": 1,
+      "content": "有些软件我得用，但不想让它联网：弹广告、偷偷升级、后台上传。在防火墙里一个个 exe 加规则太烦，更新后还得重来。\r\n\r\n所以写了这个：选中软件的文件夹，点“关进小黑屋”，里面所有程序都不能联网；要更新就“放出来”，更新完再关回去。\r\n\r\n它用的就是 Windows 自带的防火墙，没有驱动，没有后台，自己也不联网。C++ 写的，MIT 开源。\r\n\r\n先说清楚它做不到的：输入法这种把 DLL 加载到别的程序里的，拦不全；它也不能代替杀毒软件。\r\n\r\n地址：https://github.com/yongxin-ms/NetJail\r\n\r\n欢迎提意见，尤其想知道你最想把哪个软件关进去。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267404,
+      "title": "做了个 AI 穿搭评分小站，看看今天这身衣服搭不搭",
+      "url": "https://www.v2ex.com/t/1267404",
+      "author": "tahitimoon",
+      "createdAt": "2026-12-24T15:42:44.000Z",
+      "createdAtEpoch": 1798126964,
+      "replies": 0,
+      "content": "最近做了个 AI 穿搭小站，上传一张穿搭照片，AI 会给出评分和搭配建议。也可以上传两张照片，比如看看一双鞋和身上的衣服搭不搭。\r\n\r\n不用注册，每天可以免费分析 5 次。\r\n\r\nhttps://doesoutfitmatch.com/\r\n\r\n目前是英文版，感兴趣的朋友可以试试，欢迎反馈。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267403,
+      "title": "做了个开源 Mac 应用，让 Claude Code 和 Codex 接力干活，最后由我验收文件",
+      "url": "https://www.v2ex.com/t/1267403",
+      "author": "dengdai68",
+      "createdAt": "2026-12-24T15:40:24.000Z",
+      "createdAtEpoch": 1798126824,
+      "replies": 0,
+      "content": "大家好，我是 Baton 的作者。\r\n\r\n想问问同时用几个 AI 助手的朋友，你们平时怎么交接工作？比如 Claude Code 找到了原文，Codex 负责改稿，你会把前一个窗口的结论复制过去，还是让它们共用一份文件？\r\n\r\n我做了个 Mac 应用叫 Baton，把这件事放到一个任务里。举个官网里的例子。\r\n\r\n产品资料写的是“价格未定”，发布说明却写成了“免费试用”。我可以在群里让分析师找原文，让编辑定位这句话。接下来由一位经理安排修改和审校，最后我打开文件变更，看改了哪一行，再确认完成。\r\n\r\n我给编辑留了一条长期偏好，“以后写价格要附来源”。至于这个产品这次卖多少钱，只在当前任务里用。换个项目，同一个编辑还能找回核对方法，其他员工不会自动继承它的笔记。\r\n\r\n试用只要配好一种支持的 CLI 就行，不用同时订阅两家。需要 Apple Silicon Mac、macOS 13 或更新版本。应用按 Apache 2.0 开源，模型费用另计。\r\n\r\n源码和 21 秒演示 https://github.com/dengdai68/Baton\r\n官网 https://dengdai68.github.io/Baton/\r\n\r\n最想听听大家的经验。如果你能把日常工作中的一步交给第二个 AI，你会选查资料、动手改，还是最后挑错？为什么？",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267398,
+      "title": "上次做了大兴机场「从地铁到登机」，这次顺手把波音 747 飞起来了（浏览器可玩）",
+      "url": "https://www.v2ex.com/t/1267398",
+      "author": "aishlai",
+      "createdAt": "2026-12-24T14:52:22.000Z",
+      "createdAtEpoch": 1798123942,
+      "replies": 0,
+      "content": "又来 V 站同步进度了！\r\n\r\n之前在 `cn.explorewith.dad`（一个纯网页端的 3D 地球与城市科普沙盘）里，上线了大兴国际机场的沙盘和「从地铁到登机」的互动实验。既然乘客都送上飞机了，这几天顺手把后续也补上了——做了一个 **大兴机场 × 波音 747 飞行** 的互动实验。\r\n\r\n👉 **体验地址：** [https://cn.explorewith.dad/interact/daxing-747-flight/zh](https://cn.explorewith.dad/interact/daxing-747-flight/zh?utm_source=v2ex)\r\n（打开浏览器即可，无需登录，[补充说明：如“推荐 PC 端大屏体验，手机横屏也能玩”]）\r\n\r\n![截图 1：首屏全景图——建议截 747 在跑道或刚离地时，能同时带到大兴「海星」航站楼的画面，第一眼最吸睛](https://r2.uploads.tw/2026/12/2PaWOWvYI2.webp)\r\n\r\n### 这个实验能玩什么？\r\n\r\n[以下按页面实际功能删改，保留 3～4 条最直观的即可]\r\n\r\n- **飞行流程：** [例如：涵盖推出/滑行、加速起飞、爬升转弯到进近降落等阶段，或支持点击自由切换节点]\r\n- **互动控制：** [例如：可手动调节油门/速度/起落架，或通过按钮/快捷键控制飞行状态]\r\n- **多视角切换：** [例如：支持跟随视角、驾驶舱/塔台视角、自由拖拽缩放俯瞰大兴「三纵一横」跑道布局]\r\n- **场景与细节：** [例如：支持日夜切换与夜景跑道灯光、音效、中英双语科普说明等]\r\n\r\n![截图 2：核心交互展示——建议截带控制面板/按钮/进度条的画面；如果方便，这里换成 5～10 秒的动态 GIF/WebP 效果最好](https://r2.uploads.tw/2026/12/UipOGf9dcS.webp)\r\n\r\n### 为什么做这个？\r\n\r\n做这个站的初衷一直是把地理和工程知识做成能上手点一点的 3D 小玩具。大兴机场的「凤凰展翅」放射形航站楼和「三纵一横」跑道本身挺有看头的，配上 747 这种辨识度拉满的机型，比光看静态沙盘直观很多——[可补一句真实想法，比如：顺便带出跑道朝向/起降过程的知识点，或者单纯想在浏览器里把一整段起飞画面做丝滑]。\r\n\r\n![截图 3：氛围/细节特写——建议截夜景跑道灯光、低空掠过航站楼，或你最满意的一个局部视角](https://r2.uploads.tw/2026/12/ESqUwOzgIU.webp)\r\n\r\n### 折腾过程中的一点细节 / 踩坑\r\n\r\n[V 站大家对真实开发细节比较买账，选 1～2 条写就行；不想展开也可以直接删掉这一段]\r\n\r\n- **模型与性能：** [例如：基于 Three.js 实现，为了保证网页打开速度，在模型面数/贴图/程序化建模上做了哪些取舍]\r\n- **调得最久的地方：** [例如：起飞仰角和相机跟随的平滑过渡、夜景灯光效果、或移动端触控适配]\r\n\r\n![截图 4（可选）：科普标注/参数面板特写，或手机端适配截图；不需要可直接删掉这一行](https://r2.uploads.tw/2026/12/JxXkHfKEUr.webp)\r\n\r\n---\r\n\r\n这个实验刚上线不久，目前主要在 [如：Mac + Chrome / iPhone Safari] 上简单测过。如果大家体验时遇到 **卡顿、穿模、显示异常或者操作不顺手** 的地方，欢迎直接在下面留言反馈；也欢迎聊聊后面还想看哪些地标或工程的 3D 互动实验！\r\n\r\n（站里其他 3D 城市沙盘和太空模型可以直接从首页逛：[https://cn.explorewith.dad/](https://cn.explorewith.dad/?utm_source=v2ex) ）",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267396,
+      "title": "最近快圣诞节了，写了个好看的圣诞树🌲请朋友来给你的圣诞树挂祝福",
+      "url": "https://www.v2ex.com/t/1267396",
+      "author": "zouliqin",
+      "createdAt": "2026-12-24T14:44:34.000Z",
+      "createdAtEpoch": 1798123474,
+      "replies": 0,
+      "content": "最近快圣诞节了，刷到不少用代码写的 3D 圣诞树，感觉挺好看的，就想着自己也搞一个玩玩。\r\n\r\n一开始其实只想做个好看点的圣诞树，发给朋友当电子贺卡。后来写着写着就觉得，单纯看个动画好像没什么意思，如果每个朋友都能在我的圣诞树上留下一点东西，会不会更有意思？\r\n\r\n于是就有了现在这个小网站。\r\n\r\n🎄 https://www.wishinbloom.com/\r\n\r\n目前实现了几个功能：\r\n- 输入名字就能生成一棵自己的 3D 圣诞树，有 12 种基础动效可以选。\r\n- 把链接分享给朋友，朋友可以在树上挂上自己的祝福。\r\n- 随着收到的祝福越来越多，会逐步解锁飘雪、流光、星环、烟花等特效。\r\n- 可以上传照片、添加音乐，制作专属圣诞贺卡。\r\n- 还做了一个 3D 圣诞水晶球和雪夜集市场景，可以保存下来当纪念。\r\n开发过程中本来觉得做个圣诞树应该挺简单的，结果从 3D 动效、移动端适配，到祝福数据存储、好友回信、分享流程，越写功能越多，最后还顺手做了个英文版，想着也可以试试出海。\r\n\r\n自己比较喜欢的是，刚开始每个人的树都是空的，等朋友们陆陆续续送来祝福，慢慢变成一棵独一无二的圣诞树。\r\n\r\n感觉有点像小时候同学之间互送圣诞贺卡，只不过搬到了线上。\r\n\r\n目前免费，无需注册，感兴趣的 V 友可以玩玩，也欢迎吐槽一下交互和视觉效果，尤其是手机端的流畅度。\r\n\r\n祝大家平安夜快乐，也祝各位独立开发者明年都能做出有人喜欢、有人付费的产品哈哈。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267392,
+      "title": "非常好用的 markdown 编辑器",
+      "url": "https://www.v2ex.com/t/1267392",
+      "author": "kuangw96",
+      "createdAt": "2026-12-24T14:17:43.000Z",
+      "createdAtEpoch": 1798121863,
+      "replies": 0,
+      "content": "留下一张干净的纸，把注意力完全交还给文字。\r\n\r\nMarkLite 是一款面向开发者、写作者与效率控的开源本地桌面工作台。它用不到 2 MB 的轻巧体量，融合了 Typora 风格的真·所见即所得 Markdown 写作、104 款视觉风格主题、Word / Excel / PDF / EPUB / CAD (DXF) / 图片 / APK / HAR 全格式秒开预览，以及 待办看板、个人日记本、全局超级启动器与剪贴板历史。\r\n\r\n无账号强绑、无云端追踪、无广告弹窗、秒开即用。\r\n体验地址 https://a8655099449.github.io/markLite/",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267391,
+      "title": "一个非技术出身的人，用 AI 做了第二个出海工具站，分享一下近期的实践",
+      "url": "https://www.v2ex.com/t/1267391",
+      "author": "zasonkidd",
+      "createdAt": "2026-12-24T14:16:52.000Z",
+      "createdAtEpoch": 1798121812,
+      "replies": 0,
+      "content": "一、关于我\r\n\r\n我本身是做营销咨询和培训的，也是一名创业者，在国内创业 6 年，没有编程背景。最近开始学习出海建站，想尝试借助 AI，把从产品开发到商业化的整个流程跑通。\r\n\r\n而且也在考虑，2027 年做什么，出海建站是个好赛道。\r\n\r\n第一个网站做的是热点词，上线后短时间内拿到了一些流量，单日 Google 曝光超过 1.5 万，也有一部分流量来自 ChatGPT。但目前还没赚到钱，算是交了一笔学费。\r\n\r\n二、第二个网站的选词逻辑\r\n\r\n这次想换一个思路，不再追热点，而是找一个长期有稳定搜索需求的老词。\r\n\r\n而且还一点，总归是要在没有热点的情况下，怎么能持续稳定运营且赚到钱才是关键。\r\n\r\n所以最后选中了 time sheet calculator，美国月搜索量约 3.3 万，KD 20。\r\n\r\n之前做营销，更多是基于产品去找用户。而出海工具站的逻辑，是先找到用户需求，再围绕需求去做产品。这也是我觉得这个模式比较有意思的地方。\r\n\r\n所以后面的词都会围绕工具，搞一些能赚钱的业务才是重点。\r\n\r\n三、关于产品\r\n\r\n网站叫 HourBrief，是一个面向海外用户的在线工时计算器。\r\n\r\n目前主要实现了以下功能：\r\n\r\n免费使用，无需注册。\r\n\r\n支持不同工资结算周期。\r\n\r\n支持午休、加班及多人计算。\r\n\r\n支持免费 CSV 导出和付费 PDF 报告。\r\n\r\n商业模式也比较简单，采用一次性付费买断，不做订阅制。\r\n\r\n网站地址：https://timesheetcalculatorapp.com/\r\n\r\n四、目前的进展和遇到的问题\r\n\r\n网站从 12 月 11 日开始搭建，到现在差不多两周。\r\n\r\n因为中途出差 1 周，外加去哥飞的深圳出海大会线下 3 天，还跑了趟香港开港卡等一系列流程。所以耽误了几天。\r\n\r\n这两周除了开发网站，还做了支付接入、邮件服务、订单找回、SEO 优化、外链建设等一系列事情。\r\n\r\n所以 23 号下午才上线，目前首页已经被 Google 收录，但还没有出词。接下来准备继续补充长尾关键词页面、建设外链，同时尝试通过 GEO 获取 AI 搜索推荐流量。\r\n\r\n也想请教一下有出海建站经验的朋友：\r\n\r\n新站从收录到出词，大家一般经历了多长时间？\r\n\r\n这种免费工具加一次性付费的商业模式，有没有实际跑通过的朋友？\r\n\r\n欢迎交流，也欢迎大家体验一下网站，提提建议。",
+      "nodeName": "create"
+    },
+    {
+      "topicId": 1267389,
+      "title": "做了个本地 Swift 代理 PrefixLens，用来抓 Claude/OpenAI Prompt Cache 突然失效的具体字节位置（MIT CLI 开源）",
+      "url": "https://www.v2ex.com/t/1267389",
+      "author": "bearcatty",
+      "createdAt": "2026-12-24T14:06:28.000Z",
+      "createdAtEpoch": 1798121188,
+      "replies": 0,
+      "content": "最近调 Claude 和 OpenAI API 写 Agent 的时候被 Prompt Caching 坑惨了。明明加了 cache_control，账单里 cache_read_input_tokens 却经常莫名其妙掉成 0，肉眼翻几万 token 的 JSON 根本找不到哪一帧破了前缀。\r\n\r\n后来排查下来大多是几个很隐蔽的坑：系统提示词里夹了动态时间戳、JSON 序列化 key 顺序飘了、或者 tools 数组顺序变了一位。\r\n\r\n干脆用 Swift 6 写了个纯本地的诊断工具 PrefixLens，跑在 127.0.0.1:4141 做零 MITM 反向代理（不用装根证书，SSE 透传延迟 <1ms），落本地 SQLite WAL 前自动剥离 API Key 和 JWT，直接把缓存失效的精确字节偏移和叶子 JSONPath 高亮出来，也带了离线 Shadow Replay 和 CI 门控（prefixlens ci-check）。\r\n\r\n核心 CLI 和引擎已经 MIT 开源，终端党可以直接白嫖：\r\nhttps://github.com/bearcatty/prefixlens\r\nbrew install bearcatty/tap/prefixlens\r\n\r\n另外配了个原生 macOS 桌面端（v1.2.2，Apple 公证 Universal DMG，打开自带交互示例不用先配代理就能看效果，免邮箱 14 天完整试用，喜欢再买断）：\r\nhttps://prefixlens.com\r\nbrew install --cask bearcatty/tap/prefixlens\r\n\r\n刚迭代完首启示例和 Homebrew Cask，来 V 站请各位大佬拍砖，如果有碰到奇怪的 Anthropic/OpenAI/Gemini 缓存失效场景或者 CLI 兼容问题欢迎直接回帖或提 issue，我来补测试。",
+      "nodeName": "create"
+    }
+  ],
+  "response": {
+    "transferEncoding": "base64",
+    "contentEncoding": "gzip",
+    "body": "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"
+  }
+}
