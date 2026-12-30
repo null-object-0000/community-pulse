@@ -33,6 +33,7 @@ function main() {
   }
   const staging = path.join(ROOT, '.scratch', 'enhancement');
   fs.mkdirSync(staging, { recursive: true });
+  fs.writeFileSync(path.join(staging, `${date}.json`), JSON.stringify(job.report));
   const input = path.join(staging, `${date}.md`);
   fs.writeFileSync(input, job.markdown);
   const output = path.join(staging, `${date}.final.md`);

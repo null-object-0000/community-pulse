@@ -161,6 +161,10 @@ function reportPage(report, date, locale, home = false, hasMarkdown = false, car
   const description = home ? t(locale, 'intro') : `${t(locale, 'reportTitle', { date })}. ${t(locale, 'count', { n: items.length })}. ${t(locale, 'intro')}`;
   // The report date lives in the heading: the feed itself is already scoped to that one day,
   // so a separate meta row used to restate it (plus the count and the Markdown download).
+  const intro = report.publication?.missingObservationSnapshots
+    ? (locale === 'en' ? 'This report was reconstructed without GitHub Trending or V2EX. No snapshots were available for the original run.'
+      : '本期为历史补录，缺少原采集日的 GitHub Trending 和 V2EX 快照，未收录这两个来源。')
+    : t(locale, 'intro');
   const headingText = t(locale, 'reportHeading', { date: D.dateLabel(date, locale) });
   // See homeEntries(): the card entry advertises today's card flow and so belongs only on the
   // report it links to; the trends entry is a home-page entry only — adding it to all 255 archived
@@ -168,7 +172,7 @@ function reportPage(report, date, locale, home = false, hasMarkdown = false, car
   const entry = (home || date === cardsDate)
     ? homeEntries(date, cardsTotal, locale, cardsDate, home && trendsAvailable)
     : '';
-  const content = `<div class="discovery-layout"><div class="discovery-main">` + (home ? discoveryHero(items, locale) : heading(locale, headingText, t(locale, 'intro'))) + entry + `<section id="discoveries" class="discovery-results">` + filters(items, locale) +
+  const content = `<div class="discovery-layout"><div class="discovery-main">` + (home ? discoveryHero(items, locale) : heading(locale, headingText, intro)) + entry + `<section id="discoveries" class="discovery-results">` + filters(items, locale) +
     `<div id="feed" class="feed" data-sort="default">${D.renderAuthorFeed(items, locale, { render: (item, index) => searchableRow(item, locale, date, index) })}</div>` + empty(locale) + `</section>${trendingContinuation(report, date, locale, projectIndex)}${commentsSection({ term: `report:${date}`, locale })}</div>${discoverySidebar(items, locale, date, hasMarkdown)}</div>`;
   const canonical = D.origin + lp(route, locale);
   const website = D.origin + '/#website', organization = D.origin + '/#organization';

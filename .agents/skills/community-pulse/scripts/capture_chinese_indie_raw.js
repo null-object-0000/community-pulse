@@ -124,7 +124,10 @@ function parseSections(markdown, requestedStart, requestedEnd) {
   for (let index = 0; index < headings.length; index += 1) {
     const heading = headings[index];
     const requested = heading.date >= requestedStart && heading.date <= requestedEnd;
-    if (byDate.has(heading.date)) {
+    // Contributors sometimes repeat the date for adjacent batches. Keep the
+    // exact contiguous source text, but validate each batch independently.
+    const previous = byDate.get(heading.date);
+    if (previous && headings[index - 1].date !== heading.date) {
       if (requested) throw new Error(`duplicate README date section: ${heading.date}`);
       continue;
     }
@@ -137,11 +140,18 @@ function parseSections(markdown, requestedStart, requestedEnd) {
       throw new Error(`${heading.date} contains ${statusLikeCount - itemCount} unrecognized project lines`);
     }
     if (requested && !itemCount) throw new Error(`${heading.date} section contains no recognizable project lines`);
+    const authors = sectionLines.filter((line) => /^####\s+/.test(line)).length;
+    if (previous) {
+      previous.sectionMarkdown += sectionMarkdown;
+      previous.itemCount += itemCount;
+      previous.authorHeadingCount += authors;
+      continue;
+    }
     byDate.set(heading.date, {
       heading: heading.heading,
       sectionMarkdown,
       itemCount,
-      authorHeadingCount: sectionLines.filter((line) => /^####\s+/.test(line)).length,
+      authorHeadingCount: authors,
     });
   }
   return { byDate, totalDatedSectionCount: headings.length };
@@ -239,9 +249,13 @@ function main() {
   }, null, 2));
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(error.stack || error.message);
-  process.exit(1);
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error.stack || error.message);
+    process.exit(1);
+  }
 }
+
+module.exports = { parseSections };

@@ -432,6 +432,9 @@
   // 这份白名单只有这一处实现：浏览器、Worker 详情页与构建期（scripts/image-store.js）都问它。
   const IMAGE_FILE_PATH = /\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
   const hotlinkPaths = [
+    // VibeCafé moved product uploads to VibeFriends. Only product images can fall back here.
+    ({ origin, pathname }) => origin === 'https://assets.vibefriends.com'
+      && /^\/v1\/uploads\/products\/[\w-]+\/[\w.-]+$/.test(pathname) && IMAGE_FILE_PATH.test(pathname),
     ({ hostname, pathname }) => hostname === 'github.com'
       && /^\/user-attachments\/assets\/[0-9a-f][0-9a-f-]{10,}$/i.test(pathname),
     ({ hostname, pathname, searchParams }) => hostname === 'github.com'
