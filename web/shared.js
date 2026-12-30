@@ -434,7 +434,8 @@
   const hotlinkPaths = [
     // VibeCafé moved product uploads to VibeFriends. Only product images can fall back here.
     ({ origin, pathname }) => origin === 'https://assets.vibefriends.com'
-      && /^\/v1\/uploads\/products\/[\w-]+\/[\w.-]+$/.test(pathname) && IMAGE_FILE_PATH.test(pathname),
+      && /^\/v1\/uploads\/products\/[\w-]+\/[\w.-]+$/.test(pathname)
+      && (IMAGE_FILE_PATH.test(pathname) || /\.ico$/i.test(pathname)),
     ({ hostname, pathname }) => hostname === 'github.com'
       && /^\/user-attachments\/assets\/[0-9a-f][0-9a-f-]{10,}$/i.test(pathname),
     ({ hostname, pathname, searchParams }) => hostname === 'github.com'

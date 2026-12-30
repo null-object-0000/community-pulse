@@ -8,4 +8,4 @@
 // build-site.js writes this file on every build, so it always matches the static pages. It is
 // committed (unlike `dist/`) because the Worker is deployed by Cloudflare from the repo, with no
 // build step of its own.
-export const ASSET_VERSION = 'e4d786ec2b8d51ab';
+export const ASSET_VERSION = '1a3e87bd33a09de2';

@@ -25,6 +25,9 @@ test('VibeFriends fallback is limited to HTTPS product uploads', () => {
   const { hotlinkable } = require('../web/shared');
   const url = 'https://assets.vibefriends.com/v1/uploads/products/abc-123/test.webp';
   assert.equal(hotlinkable(url), url);
+  const icon = url.replace('.webp', '.ico');
+  assert.equal(hotlinkable(icon), icon);
+  assert.equal(hotlinkable(icon.replace('products', 'users')), '');
   for (const other of [url.replace('https:', 'http:'), url.replace('products', 'users'), url + '.html', url.replace('.com/', '.com.invalid/')]) {
     assert.equal(hotlinkable(other), '');
   }
