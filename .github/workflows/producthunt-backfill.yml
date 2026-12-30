@@ -66,6 +66,13 @@ jobs:
             REFRESH_ARGS+=(--refresh-featured)
           fi
 
+          # 单日的大榜可能需要跨配额窗口才能抓全。保留已抓页，避免从第一页重复耗尽配额。
+          # 多日任务仍在限流时先提交已完成的日期，防止长任务超时丢失进度。
+          RATE_LIMIT_ARG=--stop-on-rate-limit
+          if [[ "$START_DATE" == "$END_DATE" ]]; then
+            RATE_LIMIT_ARG=--wait-on-rate-limit
+          fi
+
           commit_and_push() {
             git -C "$GITHUB_WORKSPACE" add "$SOURCE_DIR"
             if git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
@@ -101,7 +108,7 @@ jobs:
               --reverse \
               --resume \
               "${REFRESH_ARGS[@]}" \
-              --stop-on-rate-limit | tee "$result_file"
+              "$RATE_LIMIT_ARG" | tee "$result_file"
 
             validate_existing_days
             commit_and_push
