@@ -69,13 +69,19 @@ async function fetchJson(origin, route, fetcher = fetch, sleep = (ms) => new Pro
         // **「是不是 HTML」不能用来判「永久」**：Cloudflare 的验证页是 HTML（403），但 502/503/504
         // 的源站错误页**也是 HTML** —— 而那些是暂时的，必须重试。2026-09-24 实测踩到：`502, text/html`
         // 被判成永久 → 整批快照丢弃 → 当期日报没提交（那时的 run 35937702792）。
-        // 判据改成**按状态码**：403 与 4xx（429 除外）是永久；5xx 一律重试。
-        const permanent = response.status === 403
+        // 默认按状态码判断，429 和 5xx 可重试。下方对分页游标的特定 400 有限重试。
+        let permanent = response.status === 403
           || (response.status >= 400 && response.status < 500 && response.status !== 429);
         let errorCode = '';
         if (/\bjson\b/i.test(contentType)) {
           try {
             const body = await response.json();
+            // A valid server-issued cursor can transiently return invalid_request.
+            // Replay the same page twice at most. Never skip a page or retry other 400s.
+            if (response.status === 400 && body?.error === 'invalid_request' && attempt < 3
+              && route.startsWith('/api/v1/products?') && new URL(route, origin).searchParams.get('cursor')) {
+              permanent = false;
+            }
             if (/^[a-z_]{1,80}$/.test(body?.error || '')) errorCode = `, catalog error ${body.error}`;
           } catch (_) {}
         }

@@ -129,3 +129,35 @@ test('分类快照遇到 503 或响应中断时缩页，并从同一个游标继
   assert.deepEqual(calls, [[null, '50'], ['a', '50'], ['a', '25'], ['a', '12'], ['a', '12'], ['b', '12']]);
   assert.deepEqual(rows.map((row) => row.productId), ['a', 'b', 'c']);
 });
+
+test('分类页偶发 invalid_request 时重读相同游标，成功后完整保留两页', async () => {
+  const cursors = [];
+  const fetcher = async url => {
+    const cursor = url.searchParams.get('cursor');
+    cursors.push(cursor);
+    if (!cursor) return jsonResponse({ products: [{ productId: 'first' }], hasMore: true, nextCursor: 'abc' });
+    if (cursors.length === 2) return { ...response(400, 'application/json'), json: async () => ({ error: 'invalid_request' }) };
+    return jsonResponse({ products: [{ productId: 'second' }], hasMore: false });
+  };
+  const rows = await categoryProducts({ origin: 'https://example.test' }, 'agentRoles', 'orchestration-control',
+    '2026-10-07', '2026-12-29', fetcher, noSleep);
+  assert.deepEqual(cursors, [null, 'abc', 'abc']);
+  assert.deepEqual(rows.map(row => row.productId), ['first', 'second']);
+});
+
+test('游标错误最多重试两次，首页与其他 400 仍立即失败', async () => {
+  for (const [route, error, expected] of [
+    ['/api/v1/products?cursor=abc', 'invalid_request', 3],
+    ['/api/v1/products?term=test', 'invalid_request', 1],
+    ['/api/v1/products?cursor=abc', 'invalid_cursor', 1],
+    ['/api/v1/sources?cursor=abc', 'invalid_request', 1],
+  ]) {
+    let calls = 0;
+    const fetcher = async () => {
+      calls++;
+      return { ...response(400, 'application/json'), json: async () => ({ error }) };
+    };
+    await assert.rejects(fetchJson('https://example.test', route, fetcher, noSleep), /HTTP 400/);
+    assert.equal(calls, expected);
+  }
+});
